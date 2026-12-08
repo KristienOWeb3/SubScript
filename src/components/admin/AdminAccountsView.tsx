@@ -426,16 +426,14 @@ export function AdminAccountsView() {
       ) : (
         /* Accounts Table */
         <div className="rounded-xl border border-[#e2e8f0] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden">
-          {/* Phones: tappable cards instead of a 7-column table. */}
+          {/* Phones: one card per account instead of a 7-column table. The card is plain
+              content and "Inspect" is its own button, so the button's accessible name is just
+              "Inspect" rather than the whole card read out as one label. */}
           <ul className="divide-y divide-[#e2e8f0] sm:hidden">
             {accounts.length > 0 ? (
               accounts.map((acc) => (
                 <li key={acc.address}>
-                  <button
-                    type="button"
-                    onClick={() => openAccountDrilldown(acc.address)}
-                    className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left text-xs hover:bg-[#f8fafc]"
-                  >
+                  <div className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left text-xs">
                     <div className="min-w-0 space-y-1.5">
                       <div className="min-w-0">
                         {acc.alias && (
@@ -468,10 +466,14 @@ export function AdminAccountsView() {
                         Joined {new Date(acc.createdAt).toLocaleDateString()}
                       </span>
                     </div>
-                    <span className="shrink-0 rounded bg-[#2775ca]/10 px-2.5 py-1 text-[11px] font-semibold text-[#2775ca]">
+                    <button
+                      type="button"
+                      onClick={() => openAccountDrilldown(acc.address)}
+                      className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg bg-[#2775ca]/10 px-3.5 text-[12px] font-semibold text-[#2775ca] hover:bg-[#2775ca]/20"
+                    >
                       Inspect
-                    </span>
-                  </button>
+                    </button>
+                  </div>
                 </li>
               ))
             ) : (
