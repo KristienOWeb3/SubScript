@@ -71,7 +71,7 @@ async function withRetry(fn, retries = 5, delay = 1000) {
 
 async function main() {
     const isMainnet = process.env.NEXT_PUBLIC_ENVIRONMENT === "mainnet";
-    const rpc = process.env.ARC_RPC_PRIMARY || process.env.RPC_URL || (isMainnet ? null : "https://rpc.testnet.arc.network");
+    const rpc = process.env.ARC_RPC_PRIMARY || process.env.RPC_URL || (isMainnet ? null : "https://rpc.testnet.arc.io");
     if (!rpc) {
         console.error("FATAL: Mainnet mode requires ARC_RPC_PRIMARY or RPC_URL to be set. Refusing to fall back to testnet RPC.");
         process.exit(2);

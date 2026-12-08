@@ -27,7 +27,7 @@ function loadRegistry(env) {
                 isProd,
                 ARC_TESTNET_CHAIN_ID: 5042002,
                 ARC_MAINNET_CHAIN_ID: 5042,
-                ARC_TESTNET: { id: 5042002, rpcUrls: { default: { http: ["https://rpc.testnet.arc.network"] } }, blockExplorers: { default: { url: "https://testnet.arcscan.app" } } },
+                ARC_TESTNET: { id: 5042002, rpcUrls: { default: { http: ["https://rpc.testnet.arc.io"] } }, blockExplorers: { default: { url: "https://testnet.arcscan.app" } } },
                 ARC_MAINNET: { id: 5042, rpcUrls: { default: { http: ["https://rpc.mainnet.arc.io"] } }, blockExplorers: { default: { url: "https://explorer.arc.io" } } },
             };
         }
@@ -47,7 +47,7 @@ const FULL_MAINNET_ENV = {
     NEXT_PUBLIC_ARC_MEMO_CONTRACT_ADDRESS: "0x" + "88".repeat(20),
     NEXT_PUBLIC_ARC_MESSAGE_TRANSMITTER_ADDRESS: "0x" + "99".repeat(20),
     NEXT_PUBLIC_USDC_ADDRESS: "0x" + "66".repeat(20),
-    NEXT_PUBLIC_ARC_RPC_PRIMARY: "https://rpc.mainnet.arc.network",
+    NEXT_PUBLIC_ARC_RPC_PRIMARY: "https://rpc.blockdaemon.mainnet.arc.io",
     TREASURY_ADDRESS: "0x" + "77".repeat(20),
     CIRCLE_ARC_BLOCKCHAIN: "ARC",
 };
@@ -79,7 +79,7 @@ test("mainnet mode with malformed values fails closed", () => {
         ["NEXT_PUBLIC_SUBSCRIPT_VAULT_CHAIN_ID", "5042002"],
         ["CIRCLE_ARC_BLOCKCHAIN", "ARC-TESTNET"],
         ["NEXT_PUBLIC_ARC_RPC_PRIMARY", "http://insecure.example"],
-        ["NEXT_PUBLIC_ARC_RPC_PRIMARY", "https://rpc.testnet.arc.network"],
+        ["NEXT_PUBLIC_ARC_RPC_PRIMARY", "https://rpc.testnet.arc.io"],
         ["NEXT_PUBLIC_SUBSCRIPT_ROUTER_ADDRESS", "0x6946B7746c2968B195BD15319D25F67E587CAe3C"],
         ["NEXT_PUBLIC_STANDARD_CONTRACT_ADDRESS", "0x59Df2224E7f9Dced25f3AAee9fff939f92f5F4D2"],
         ["NEXT_PUBLIC_CONFIDENTIAL_CONTRACT_ADDRESS", "0x59Df2224E7f9Dced25f3AAee9fff939f92f5F4D2"],
@@ -95,7 +95,7 @@ test("mainnet mode with malformed values fails closed", () => {
 
 test("server RPC resolution never falls back to testnet on mainnet", () => {
     /* Mainnet with no server override: the gate-required public RPC wins, then the chain default. */
-    assert.equal(loadRegistry(FULL_MAINNET_ENV).resolveArcRpcUrl(), "https://rpc.mainnet.arc.network");
+    assert.equal(loadRegistry(FULL_MAINNET_ENV).resolveArcRpcUrl(), "https://rpc.blockdaemon.mainnet.arc.io");
     const noPublic = { ...FULL_MAINNET_ENV };
     delete noPublic.NEXT_PUBLIC_ARC_RPC_PRIMARY;
     assert.equal(loadRegistry(noPublic).resolveArcRpcUrl(), "https://rpc.mainnet.arc.io");
@@ -108,13 +108,13 @@ test("server RPC resolution never falls back to testnet on mainnet", () => {
 
     /* Testnet keeps its public defaults for dev and preview. */
     const testnet = loadRegistry({ NEXT_PUBLIC_ENVIRONMENT: "testnet" });
-    assert.equal(testnet.resolveArcRpcUrl(), "https://rpc.testnet.arc.network");
-    assert.equal(testnet.resolveArcWsUrl(), "wss://ws.testnet.arc.network");
+    assert.equal(testnet.resolveArcRpcUrl(), "https://rpc.testnet.arc.io");
+    assert.equal(testnet.resolveArcWsUrl(), "wss://rpc.testnet.arc.io");
 });
 
 test("mainnet rejects a testnet value in any server RPC override", () => {
     for (const key of ["ARC_RPC_PRIMARY", "RPC_URL", "ARC_RPC_URL", "WS_RPC_URL"]) {
-        const registry = loadRegistry({ ...FULL_MAINNET_ENV, [key]: "https://rpc.testnet.arc.network" });
+        const registry = loadRegistry({ ...FULL_MAINNET_ENV, [key]: "https://rpc.testnet.arc.io" });
         const validation = registry.validateMainnetConfiguration();
         assert.equal(validation.ok, false, `${key} pointing at testnet must fail the mainnet gate`);
         assert.ok(validation.malformed.includes(key));
@@ -136,11 +136,11 @@ test("server code resolves the Arc RPC through the registry, not a testnet liter
         assert.match(code, /resolveArcRpcUrl\(\)/, `${path} uses resolveArcRpcUrl()`);
         if (path.endsWith("payments/rpc.ts")) {
             /* The public testnet backup is the one allowed literal, and only behind the testnet branch. */
-            const gated = /IS_ARC_MAINNET\s*\?\s*\[\]\s*:\s*\["https:\/\/rpc\.blockdaemon\.testnet\.arc\.network"\]/;
+            const gated = /IS_ARC_MAINNET\s*\?\s*\[\]\s*:\s*\["https:\/\/rpc\.blockdaemon\.testnet\.arc\.io"\]/;
             assert.match(code, gated, "rpc.ts keeps its testnet backup behind the mainnet check");
             code = code.replace(gated, "");
         }
-        assert.doesNotMatch(code, /["'`](?:https|wss):\/\/[^"'`]*testnet\.arc\.network/, `${path} hardcodes a testnet RPC`);
+        assert.doesNotMatch(code, /["'`](?:https|wss):\/\/[^"'`]*testnet\.arc\.(?:network|io)/, `${path} hardcodes a testnet RPC`);
     }
 });
 
@@ -203,7 +203,7 @@ test("testnet USDC and testnet networks are strictly blocked from mainnet intera
     assert.match(constantsSource, /export const CCTP_CONFIG: Record<number, CCTPChainInfo> = isProd/);
 
     /* 2. Mainnet validation rejects testnet RPC URLs and testnet contract addresses */
-    const testnetRpcEnv = { ...FULL_MAINNET_ENV, NEXT_PUBLIC_ARC_RPC_PRIMARY: "https://rpc.testnet.arc.network" };
+    const testnetRpcEnv = { ...FULL_MAINNET_ENV, NEXT_PUBLIC_ARC_RPC_PRIMARY: "https://rpc.testnet.arc.io" };
     const testnetRpcReg = loadRegistry(testnetRpcEnv);
     assert.equal(testnetRpcReg.validateMainnetConfiguration().ok, false);
     assert.ok(testnetRpcReg.validateMainnetConfiguration().malformed.includes("NEXT_PUBLIC_ARC_RPC_PRIMARY"));

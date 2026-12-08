@@ -34,7 +34,7 @@ test("receipts and customer activity keep proof inside SubScript", async () => {
     ]);
 
     for (const customerSurface of [receipt, dashboard, transactions]) {
-        assert.doesNotMatch(customerSurface, /(?:explorer\.testnet\.arc\.network|testnet\.arcscan\.app)\/tx\//i);
+        assert.doesNotMatch(customerSurface, /(?:explorer\.testnet\.arc\.(?:network|io)|testnet\.arcscan\.app)\/tx\//i);
     }
     assert.doesNotMatch(dashboard, /Merchant wallet address/i);
     assert.doesNotMatch(dashboard, /placeholder="merchant\.sub or 0x\.\.\."/i);

@@ -16,7 +16,7 @@ const RPC_URL =
   process.env.RPC_URL ||
   process.env.ARC_MAINNET_RPC_URL ||
   process.env.ARC_RPC_PRIMARY ||
-  "https://rpc.arc.network";
+  "https://rpc.mainnet.arc.io";
 
 const VAULT_ADDRESS =
   process.env.VAULT_ADDRESS ||
