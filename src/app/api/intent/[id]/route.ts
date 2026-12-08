@@ -20,6 +20,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         return NextResponse.json({ success: true, intent }, { status: 200 });
     } catch (error: any) {
         console.error("Intent retrieve error:", error);
-        return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+        /* Never echo the raw error: Prisma messages carry query and schema details. */
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
