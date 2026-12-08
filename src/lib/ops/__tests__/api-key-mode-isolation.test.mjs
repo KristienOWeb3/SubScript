@@ -35,32 +35,57 @@ test("every API key carries an immutable mode and LIVE mode is supported on main
 test("sk_live_ credentials require live mode to be enabled and fail closed on non-mainnet", () => {
     assert.match(apiKeysLib, /if \(secretKey\.startsWith\("sk_live_"\)\) return "LIVE";/);
     assert.match(apiKeysLib, /export function isLiveModeEnabled\(\): boolean/);
-    assert.match(reportUsage, /resolveSecretKeyMode\(secretKey\) !== "TEST"/);
     /* The v1 routes delegate to the shared authenticator, which carries the mode isolation. */
     assert.match(v1Subscriptions, /authenticateMerchant\b/);
     assert.match(merchantAuth, /sk_live_ keys are not enabled on this deployment/);
     assert.match(merchantAuth, /keyRecord\.mode !== expectedMode/);
     assert.match(apiErrors, /resolveSecretKeyMode\(secretKey\)/);
-    for (const [name, routeSource, lookup] of [
-        ["usage reporting", reportUsage, "prisma.apiKey.findFirst"],
-        ["vault status", vaultStatus, "prisma.apiKey.findFirst"],
+    /* In the shared key authenticator, sk_live_ is refused on a non-live deployment before
+       any database lookup. */
+    const keyAuth = merchantAuth.slice(merchantAuth.indexOf("export async function authenticateMerchantApiKey"));
+    const liveGateAt = keyAuth.indexOf('mode === "live" && !isLiveModeEnabled()');
+    const lookupAt = keyAuth.indexOf("prisma.apiKey.findFirst");
+    assert.ok(liveGateAt !== -1 && lookupAt !== -1 && liveGateAt < lookupAt,
+        "sk_live_ is gated on the deployment before the key lookup");
+    assert.match(keyAuth, /tier < 1/, "live keys need Tier 1");
+    /* The metered-vault API routes use that authenticator rather than their own key checks. */
+    for (const [name, routeSource] of [
+        ["usage reporting", reportUsage],
+        ["vault status", vaultStatus],
     ]) {
-        const rejectAt = routeSource.indexOf('resolveSecretKeyMode(secretKey) !== "TEST"');
-        const lookupAt = routeSource.indexOf(lookup);
-        assert.ok(rejectAt !== -1 && lookupAt !== -1 && rejectAt < lookupAt,
-            `${name} rejects unsupported/live keys before database lookup`);
+        assert.match(routeSource, /authenticateMerchantApiKey\(request\)/, `${name} uses the shared key authenticator`);
+        assert.doesNotMatch(routeSource, /prisma\.apiKey\.findFirst/, `${name} has no private key lookup`);
+        assert.match(routeSource, /vaultScopeForKeyMode\(auth\.mode\)/, `${name} scopes vaults by the key's mode`);
+    }
+});
+
+test("each key mode reaches only its own environment's vaults", () => {
+    const vaultEnvironment = source("src/lib/vault/environment.ts");
+    assert.match(vaultEnvironment, /mode === "live"\s*\?\s*\{ environment: "LIVE", settlementChainId: ARC_MAINNET_CHAIN_ID \}\s*:\s*\{ environment: "TEST", settlementChainId: ARC_TESTNET_CHAIN_ID \}/);
+    /* The repo's constraint accepts LIVE on the real mainnet chain, matching production. */
+    const mainnetChain = source("supabase/migrations/20261208120000_metered_vaults_mainnet_chain.sql");
+    assert.match(mainnetChain, /environment = 'TEST' AND settlement_chain_id = 5042002/);
+    assert.match(mainnetChain, /environment = 'LIVE' AND settlement_chain_id IN \(5042, 5042001\)/);
+    /* Dashboard session routes follow the deployment's vault chain, never a hardcoded TEST. */
+    for (const path of [
+        "src/app/api/user/vault/resume-service/route.ts",
+        "src/app/api/user/vault/report-merchant/route.ts",
+    ]) {
+        const route = source(path);
+        assert.match(route, /deploymentVaultScope\(\)/, `${path} uses the deployment scope`);
+        assert.doesNotMatch(route, /environment: "TEST"/, `${path} does not pin TEST`);
     }
 });
 
 test("vault usage reporting verifies key mode, vault environment, settlement chain and deployment", () => {
     /* Four fail-closed layers, the last inside the same transaction that mutates the vault. */
-    assert.match(reportUsage, /resolveSecretKeyMode\(secretKey\) !== "TEST"/);
-    assert.match(reportUsage, /apiKeyRecord\.mode !== "TEST"/);
-    assert.match(reportUsage, /vaultEnvironment !== "TEST" \|\| vaultChain !== BigInt\(5042002\)/);
+    assert.match(reportUsage, /authenticateMerchantApiKey\(request\)/);
+    assert.match(reportUsage, /vaultEnvironment !== scope\.environment \|\| vaultChain !== BigInt\(scope\.settlementChainId\)/);
     assert.match(reportUsage, /ENVIRONMENT_MISMATCH/);
     /* Merchant identity: the vault row is selected by the KEY's wallet, not caller input. */
     assert.match(reportUsage, /where user_address = \$1\s+and merchant_address = \$2\s+and environment = \$3\s+and settlement_chain_id = \$4/);
-    assert.match(reportUsage, /const merchantAddress = apiKeyRecord\.walletAddress\.toLowerCase\(\);/);
+    assert.match(reportUsage, /\[userAddress, merchantAddress, scope\.environment, scope\.settlementChainId\]/);
+    assert.match(reportUsage, /const merchantAddress = auth\.merchantAddress;/);
     /* Usage report rows record their environment. Matched as a column rather than the end of the
        list so appending a column (e.g. commit_id) doesn't fail a test about environment. */
     assert.match(reportUsage, /request_id, environment\b/);
