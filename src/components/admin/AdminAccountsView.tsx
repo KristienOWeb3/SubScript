@@ -29,6 +29,26 @@ import {
 } from "lucide-react";
 import { SkeletonTable, SkeletonRows, SkeletonCard } from "@/components/ui/skeletons";
 
+// Shared by the desktop table and the phone card list so both stay in sync.
+function custodyBadgeClass(custodyType: string): string {
+  if (custodyType.includes("Circle")) return "bg-purple-100 text-purple-700";
+  if (custodyType.includes("Legacy")) return "bg-amber-100 text-amber-700";
+  return "bg-blue-100 text-blue-700";
+}
+
+function kycBadgeClass(kycStatus: string): string {
+  if (kycStatus === "APPROVED") return "bg-emerald-100 text-emerald-700";
+  if (kycStatus === "REJECTED") return "bg-red-100 text-red-700";
+  return "bg-gray-100 text-gray-600";
+}
+
+function CustodyIcon({ custodyType }: { custodyType: string }) {
+  if (custodyType.includes("Circle")) return <Smartphone className="h-3 w-3" />;
+  if (custodyType.includes("Legacy")) return <Key className="h-3 w-3" />;
+  if (custodyType.includes("External")) return <Globe className="h-3 w-3" />;
+  return null;
+}
+
 type AccountItem = {
   address: string;
   role: "USER" | "ENTERPRISE";
@@ -318,9 +338,39 @@ export function AdminAccountsView() {
             <span className="text-xs font-bold text-[#0f172a]">Closed & Deleted Accounts Log</span>
             <span className="text-[10px] font-mono text-[#64748b]">{filteredDeletedAccounts.length} record(s)</span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#f8fafc] text-[#64748b] font-semibold border-b border-[#e2e8f0]">
+          {/* Phones: one card per closed account instead of a 7-column table. */}
+          <ul className="divide-y divide-[#e2e8f0] sm:hidden">
+            {filteredDeletedAccounts.length > 0 ? (
+              filteredDeletedAccounts.map((acc, idx) => (
+                <li key={`${acc.address}-${idx}`} className="space-y-2 px-4 py-3 text-xs">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 break-all font-mono font-bold text-[#0f172a]">{acc.address}</span>
+                    <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">
+                      {acc.closureStatus || "CLOSED"}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-700">
+                      {acc.role}
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-700">{acc.action}</span>
+                  </div>
+                  {acc.reason && <p className="text-slate-600">{acc.reason}</p>}
+                  <p className="text-[11px] text-[#64748b]">
+                    {new Date(acc.deletedAt).toLocaleString()} · by{" "}
+                    <span className="font-mono">{acc.actor.slice(0, 8)}...{acc.actor.slice(-4)}</span>
+                  </p>
+                </li>
+              ))
+            ) : (
+              <li className="px-4 py-8 text-center text-xs text-[#64748b]">No recently deleted accounts on file.</li>
+            )}
+          </ul>
+          <div className="hidden overflow-x-auto sm:block">
+            {/* overflow-wrap:normal undoes the root's `anywhere`, which otherwise
+                lets every cell collapse to one character wide. */}
+            <table className="w-full text-left text-xs [overflow-wrap:normal]">
+              <thead className="bg-[#f8fafc] text-[#64748b] font-semibold border-b border-[#e2e8f0] whitespace-nowrap">
                 <tr>
                   <th className="px-6 py-3">Wallet Address</th>
                   <th className="px-6 py-3">Role</th>
@@ -349,7 +399,7 @@ export function AdminAccountsView() {
                       <td className="px-6 py-3.5 font-mono text-[11px] text-[#64748b]">
                         {acc.actor.slice(0, 10)}...{acc.actor.slice(-6)}
                       </td>
-                      <td className="px-6 py-3.5 text-slate-600">
+                      <td className="min-w-[12rem] px-6 py-3.5 text-slate-600">
                         {acc.reason}
                       </td>
                       <td className="px-6 py-3.5 text-[#64748b] whitespace-nowrap">
@@ -376,9 +426,61 @@ export function AdminAccountsView() {
       ) : (
         /* Accounts Table */
         <div className="rounded-xl border border-[#e2e8f0] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#f8fafc] text-[#64748b] font-semibold border-b border-[#e2e8f0]">
+          {/* Phones: tappable cards instead of a 7-column table. */}
+          <ul className="divide-y divide-[#e2e8f0] sm:hidden">
+            {accounts.length > 0 ? (
+              accounts.map((acc) => (
+                <li key={acc.address}>
+                  <button
+                    type="button"
+                    onClick={() => openAccountDrilldown(acc.address)}
+                    className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left text-xs hover:bg-[#f8fafc]"
+                  >
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="min-w-0">
+                        {acc.alias && (
+                          <span className="block truncate font-semibold text-[#2775ca]">@{acc.alias}</span>
+                        )}
+                        {acc.email && (
+                          <span className={`block truncate ${acc.alias ? "text-[#64748b]" : "font-medium text-[#0f172a]"}`}>
+                            {acc.email}
+                          </span>
+                        )}
+                        <span className="block font-mono text-[11px] text-[#64748b]">
+                          {acc.address.slice(0, 10)}...{acc.address.slice(-6)}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${custodyBadgeClass(acc.custodyType)}`}
+                        >
+                          <CustodyIcon custodyType={acc.custodyType} />
+                          {acc.custodyType}
+                        </span>
+                        <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-mono font-bold text-slate-700">
+                          {acc.role}
+                        </span>
+                        <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${kycBadgeClass(acc.kycStatus)}`}>
+                          {acc.kycStatus}
+                        </span>
+                      </div>
+                      <span className="block text-[11px] text-[#64748b]">
+                        Joined {new Date(acc.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <span className="shrink-0 rounded bg-[#2775ca]/10 px-2.5 py-1 text-[11px] font-semibold text-[#2775ca]">
+                      Inspect
+                    </span>
+                  </button>
+                </li>
+              ))
+            ) : (
+              <li className="px-4 py-8 text-center text-xs text-[#64748b]">No accounts found matching filter.</li>
+            )}
+          </ul>
+          <div className="hidden overflow-x-auto sm:block">
+            <table className="w-full text-left text-xs [overflow-wrap:normal]">
+              <thead className="bg-[#f8fafc] text-[#64748b] font-semibold border-b border-[#e2e8f0] whitespace-nowrap">
                 <tr>
                   <th className="px-6 py-3">Wallet Address</th>
                   <th className="px-6 py-3">Alias / Identity</th>
@@ -397,7 +499,7 @@ export function AdminAccountsView() {
                     onClick={() => openAccountDrilldown(acc.address)}
                     className="hover:bg-[#f8fafc] cursor-pointer"
                   >
-                    <td className="px-6 py-3 font-mono font-medium text-[#0f172a]">
+                    <td className="px-6 py-3 font-mono font-medium text-[#0f172a] whitespace-nowrap">
                       {acc.address.slice(0, 10)}...{acc.address.slice(-6)}
                     </td>
                     <td className="px-6 py-3 text-[#0f172a]">
@@ -412,17 +514,9 @@ export function AdminAccountsView() {
                     </td>
                     <td className="px-6 py-3">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          acc.custodyType.includes("Circle")
-                            ? "bg-purple-100 text-purple-700"
-                            : acc.custodyType.includes("Legacy")
-                            ? "bg-amber-100 text-amber-700"
-                            : "bg-blue-100 text-blue-700"
-                        }`}
+                        className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold ${custodyBadgeClass(acc.custodyType)}`}
                       >
-                        {acc.custodyType.includes("Circle") && <Smartphone className="h-3 w-3" />}
-                        {acc.custodyType.includes("Legacy") && <Key className="h-3 w-3" />}
-                        {acc.custodyType.includes("External") && <Globe className="h-3 w-3" />}
+                        <CustodyIcon custodyType={acc.custodyType} />
                         {acc.custodyType}
                       </span>
                     </td>
@@ -433,13 +527,7 @@ export function AdminAccountsView() {
                     </td>
                     <td className="px-6 py-3">
                       <span
-                        className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          acc.kycStatus === "APPROVED"
-                            ? "bg-emerald-100 text-emerald-700"
-                            : acc.kycStatus === "REJECTED"
-                            ? "bg-red-100 text-red-700"
-                            : "bg-gray-100 text-gray-600"
-                        }`}
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${kycBadgeClass(acc.kycStatus)}`}
                       >
                         {acc.kycStatus}
                       </span>
@@ -576,7 +664,7 @@ export function AdminAccountsView() {
 
                 {/* Moderation Controls Panel */}
                 <div className="border border-red-200 bg-red-50/60 p-4 rounded-xl space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="font-bold text-red-900 text-xs flex items-center gap-1.5">
                       <ShieldAlert className="h-4 w-4 text-red-600" />
                       Administrative Moderation Controls
