@@ -7,10 +7,9 @@
  * on-chain mirror, which the commit/withdraw/draw flows keep in sync.
  */
 import { after, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { sanitizeInput } from "@/utils/security";
-import { hashSecretKey, resolveSecretKeyMode } from "@/lib/apiKeys";
-import { ARC_TESTNET_CHAIN_ID } from "@/lib/contracts/constants";
+import { authenticateMerchantApiKey } from "@/lib/v1/merchantAuth";
+import { vaultScopeForKeyMode, type VaultScope } from "@/lib/vault/environment";
 import { ProtocolConfig } from "@/lib/payments/config";
 import { withPgClient } from "@/lib/serverPg";
 import {
@@ -153,6 +152,8 @@ async function accrueUsageAtomically(
        whose it is. Always scoped to merchantAddress below, so an id belonging to another merchant
        simply finds no row. */
     vaultId: string | null,
+    /* The environment and chain the API key may bill, from its mode. */
+    scope: VaultScope,
 ): Promise<UsageResult> {
     return withPgClient(async (client) => {
         await client.query("begin");
@@ -170,7 +171,7 @@ async function accrueUsageAtomically(
                         and environment = $3
                         and settlement_chain_id = $4
                       for update`,
-                    [vaultId, merchantAddress, "TEST", ARC_TESTNET_CHAIN_ID],
+                    [vaultId, merchantAddress, scope.environment, scope.settlementChainId],
                 )
                 : await client.query(
                     `select id, user_address, balance_usdc, commit_usdc, owed_usdc, accrued_usage_usdc, active, usage_notified_bps,
@@ -181,7 +182,7 @@ async function accrueUsageAtomically(
                         and environment = $3
                         and settlement_chain_id = $4
                       for update`,
-                    [userAddress, merchantAddress, "TEST", ARC_TESTNET_CHAIN_ID],
+                    [userAddress, merchantAddress, scope.environment, scope.settlementChainId],
                 );
             if (selected.rowCount === 0) {
                 await client.query("commit");
@@ -200,11 +201,12 @@ async function accrueUsageAtomically(
                 return { kind: "selector_mismatch" } as const;
             }
 
-            /* A TEST key may only mutate a TEST vault settling on Arc testnet. A future
-               mainnet vault row fails here no matter what the route-level checks missed. */
+            /* A TEST key may only mutate a TEST vault on Arc testnet, and a LIVE key only a LIVE
+               vault on Arc mainnet. Re-checked against the locked row, so a vault from the other
+               environment fails here no matter what the route-level checks missed. */
             const vaultEnvironment = String(selected.rows[0].environment || "");
             const vaultChain = BigInt(selected.rows[0].settlement_chain_id ?? 0);
-            if (vaultEnvironment !== "TEST" || vaultChain !== BigInt(5042002)) {
+            if (vaultEnvironment !== scope.environment || vaultChain !== BigInt(scope.settlementChainId)) {
                 await client.query("commit");
                 return { kind: "environment_mismatch" } as const;
             }
@@ -467,34 +469,17 @@ function scheduleDmPush(notification: DmPushInput | null) {
 
 export async function POST(request: Request) {
     try {
-        const authHeader = request.headers.get("authorization");
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            return NextResponse.json({ error: "Unauthorized: Missing API Key" }, { status: 401 });
+        /* Environment isolation, fail-closed in four layers, shared with the v1 API:
+           sk_live_ is refused before any lookup unless this is a live deployment, the stored
+           key's immutable mode must match its prefix (and live keys need Tier 1), the vault
+           lookup is scoped to the key's environment and chain, and the locked vault row is
+           re-checked inside the same transaction that mutates it. */
+        const auth = await authenticateMerchantApiKey(request);
+        if (!auth.ok) {
+            return NextResponse.json({ error: auth.error }, { status: auth.status });
         }
-        const secretKey = authHeader.replace("Bearer ", "");
-
-        /* Environment isolation, fail-closed in four layers: the credential must be a TEST
-           key (sk_live_ is refused before any lookup), the stored key's immutable mode must
-           be TEST, the deployment itself must be settling Arc testnet, and the vault row is
-           checked for TEST/testnet inside the same transaction that mutates it. */
-        if (resolveSecretKeyMode(secretKey) !== "TEST") {
-            return NextResponse.json(
-                { error: "Unauthorized: only sk_test_ keys are accepted on this deployment." },
-                { status: 401 },
-            );
-        }
-
-        const apiKeyRecord = await prisma.apiKey.findFirst({
-            where: { secretKeyHash: hashSecretKey(secretKey) }
-        });
-        if (!apiKeyRecord || apiKeyRecord.revoked) {
-            return NextResponse.json({ error: "Unauthorized: Invalid or revoked API Key" }, { status: 401 });
-        }
-        if (apiKeyRecord.mode !== "TEST") {
-            return NextResponse.json({ error: "Unauthorized: this API key's mode cannot settle on this deployment." }, { status: 403 });
-        }
-
-        const merchantAddress = apiKeyRecord.walletAddress.toLowerCase();
+        const merchantAddress = auth.merchantAddress;
+        const vaultScope = vaultScopeForKeyMode(auth.mode);
 
         /* Admin breaker. Checked after the key is authenticated so the pause isn't disclosed to
            anonymous callers. 503 with a stable code tells the merchant's integration to retry
@@ -625,6 +610,7 @@ export async function POST(request: Request) {
                gated by the escrow balance alone, exactly as before this feature. */
             resolvedShare?.commitId ?? null,
             normalizedVaultId,
+            vaultScope,
         );
 
         if (result.kind === "selector_mismatch") {
@@ -655,7 +641,9 @@ export async function POST(request: Request) {
 
         if (result.kind === "environment_mismatch") {
             return NextResponse.json({
-                error: "This vault does not belong to the TEST environment on Arc testnet; a test key cannot mutate it.",
+                error: vaultScope.environment === "LIVE"
+                    ? "This vault isn't a live vault on Arc mainnet, so a live key can't bill it."
+                    : "This vault isn't a test vault on Arc testnet, so a test key can't bill it.",
                 code: "ENVIRONMENT_MISMATCH",
             }, { status: 403 });
         }

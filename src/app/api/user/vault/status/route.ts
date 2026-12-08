@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { hashSecretKey, resolveSecretKeyMode } from "@/lib/apiKeys";
 import { apiError } from "@/lib/apiErrors";
-import { ARC_TESTNET_CHAIN_ID } from "@/lib/contracts/constants";
+import { authenticateMerchantApiKey } from "@/lib/v1/merchantAuth";
+import { vaultScopeForKeyMode } from "@/lib/vault/environment";
 
 function formatVault(vault: any) {
     return {
@@ -35,40 +35,26 @@ function formatVault(vault: any) {
 export async function GET(request: Request) {
     const requestId = crypto.randomUUID();
     try {
-        const authHeader = request.headers.get("authorization");
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        /* Same key checks as report-usage and the v1 API. The key's mode decides which
+           environment's vault this can read: sk_test_ sees testnet, sk_live_ sees mainnet. */
+        if (!request.headers.get("authorization")?.startsWith("Bearer ")) {
             return apiError({
                 status: 401,
                 code: "unauthorized",
                 requestId,
-                message: "Unauthorized: pass 'Authorization: Bearer sk_test_...' from Dashboard -> Developers -> API keys.",
+                message: "Unauthorized: pass 'Authorization: Bearer sk_live_...' (or sk_test_...) from Dashboard -> Developers -> API keys.",
             });
         }
-
-        const secretKey = authHeader.substring(7).trim();
-        if (resolveSecretKeyMode(secretKey) !== "TEST") {
+        const auth = await authenticateMerchantApiKey(request);
+        if (!auth.ok) {
             return apiError({
-                status: 401,
-                code: "unauthorized",
+                status: auth.status,
+                code: auth.status === 403 ? "forbidden" : "unauthorized",
                 requestId,
-                message: "Unauthorized: only test-mode API keys are enabled on this deployment.",
+                message: auth.error,
             });
         }
-        const keyRecord = await prisma.apiKey.findFirst({
-            where: {
-                revoked: false,
-                mode: "TEST",
-                secretKeyHash: hashSecretKey(secretKey),
-            },
-        });
-        if (!keyRecord) {
-            return apiError({
-                status: 401,
-                code: "unauthorized",
-                requestId,
-                message: "Unauthorized: invalid or revoked API key.",
-            });
-        }
+        const scope = vaultScopeForKeyMode(auth.mode);
 
         const { searchParams, origin } = new URL(request.url);
         const userAddress = searchParams.get("userAddress") || searchParams.get("customer") || "";
@@ -81,15 +67,15 @@ export async function GET(request: Request) {
             });
         }
 
-        const merchantAddress = keyRecord.walletAddress.toLowerCase();
+        const merchantAddress = auth.merchantAddress;
         const normalizedUser = userAddress.toLowerCase();
         const vault = await prisma.meteredVault.findUnique({
             where: {
                 userAddress_merchantAddress_environment_settlementChainId: {
                     userAddress: normalizedUser,
                     merchantAddress,
-                    environment: "TEST",
-                    settlementChainId: BigInt(ARC_TESTNET_CHAIN_ID),
+                    environment: scope.environment,
+                    settlementChainId: BigInt(scope.settlementChainId),
                 },
             },
         });

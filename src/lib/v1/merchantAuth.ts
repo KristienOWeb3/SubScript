@@ -17,6 +17,18 @@ export async function authenticateMerchant(request: Request): Promise<MerchantAu
     if (sessionWallet) {
         return { ok: true, merchantAddress: sessionWallet.toLowerCase(), mode: "session" };
     }
+    return authenticateMerchantApiKey(request);
+}
+
+export type MerchantApiKeyAuth =
+    | { ok: true; merchantAddress: string; mode: "test" | "live" }
+    | { ok: false; status: number; error: string };
+
+/**
+ * The Bearer-key half of authenticateMerchant, for routes that take API keys only.
+ * sk_live_ needs a live deployment and Tier 1; the stored key's mode must match its prefix.
+ */
+export async function authenticateMerchantApiKey(request: Request): Promise<MerchantApiKeyAuth> {
     const authHeader = request.headers.get("authorization");
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
         return { ok: false, status: 401, error: "Unauthorized: Missing or invalid Authorization header" };
