@@ -14,6 +14,12 @@
       "autoPort": true
     },
     {
+      "name": "subscript-testnet",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/start-testnet.mjs"],
+      "port": 3100
+    },
+    {
       "name": "subscript-prod",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["next", "start"],

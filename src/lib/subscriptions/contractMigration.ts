@@ -97,7 +97,12 @@ async function migrateOne(
     if (dryRun) return { ...base, action: "WOULD_MIGRATE", firstChargeAt };
 
     const amount = onChain!.amount;
-    const period = onChain!.period;
+    /* Bill on the PLAN's cadence, not the old authorization's. Legacy resume bridges were minted
+       with a shortened on-chain period (e.g. 27.6 days on a 30-day plan), and copying it would
+       carry that odd cadence forever. The first charge still lands on the old paid-through date;
+       only the interval after it follows the plan. Same rule resume uses. */
+    const planPeriod = BigInt(row.billingIntervalSeconds ?? 0);
+    const period = planPeriod >= BigInt(3600) ? planPeriod : onChain!.period;
     const carriedMicros = await creditBasisForRow(subscriptionId, onChain!, paidThroughSeconds, row)
         .then((basis) => unusedWindowValueMicros(basis, paidThroughSeconds, nowSeconds))
         .catch(() => BigInt(0));

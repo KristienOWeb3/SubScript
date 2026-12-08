@@ -33,6 +33,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:testnet": "node scripts/start-testnet.mjs",
     "build": "prisma generate && node scripts/apply-migrations.mjs && next build",
     "db:migrate": "node scripts/apply-migrations.mjs",
     "build:cli": "npm run build --workspace @subscriptonarc/cli",

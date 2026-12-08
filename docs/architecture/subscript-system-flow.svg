@@ -1,0 +1,639 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2560" viewBox="0 0 2400 2560" role="img" aria-labelledby="t d">
+<title id="t">SubScript system flow</title>
+<desc id="d">End-to-end map of the SubScript platform: actors, the Next.js app on Vercel, domain libraries, off-chain infrastructure, Arc mainnet contracts, money flows and keeper schedules.</desc>
+<defs><marker id="m9aa7b4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa7b4"/></marker><marker id="m00d2b4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00d2b4"/></marker><marker id="mccff00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ccff00"/></marker><marker id="m5aa9ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5aa9ff"/></marker><marker id="mb48cff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b48cff"/></marker><marker id="mffb547" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffb547"/></marker><marker id="mff7a90" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7a90"/></marker><marker id="m6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker><marker id="me6edf3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e6edf3"/></marker></defs>
+<rect width="2400" height="2560" fill="#0a0e13"/>
+<text x="40" y="52" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="800" fill="#e6edf3" text-anchor="start">SubScript: how the whole system fits together</text>
+<text x="40" y="82" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#9aa7b4" text-anchor="start">Non-custodial USDC payments on Arc. One Next.js app on Vercel, Postgres for the why, Arc contracts for the money, keepers to make recurring money recur.</text>
+<text x="2360" y="52" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#b48cff" text-anchor="end">Arc Mainnet · chain 5042</text>
+<text x="2360" y="78" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6b7785" text-anchor="end">Read from source, branch kristien/one-time-pay-hardening, 2026-11-23</text>
+<rect x="30" y="110" width="2340" height="180" rx="14" fill="#0f151c" stroke="#26323f" stroke-width="1"/>
+<text x="50" y="138" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start">1 · Who touches the system</text>
+<rect x="50" y="152" width="440" height="124" rx="10" fill="#141c26" stroke="#ccff00" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="50" y="152" width="4" height="124" rx="2" fill="#ccff00" opacity="0.9"/>
+<text x="66" y="177" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#ccff00" text-anchor="start">Customer</text>
+<text x="66" y="202.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Browser or installable PWA (dashboard-scoped)</text>
+<text x="66" y="220" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Wallet: embedded Circle MPC wallet, or a</text>
+<text x="66" y="237.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">connected MetaMask / Rabby (wagmi + viem)</text>
+<text x="66" y="255" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Pays, subscribes, commits to vaults, sends, DMs</text>
+<rect x="515" y="152" width="440" height="124" rx="10" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="515" y="152" width="4" height="124" rx="2" fill="#00d2b4" opacity="0.9"/>
+<text x="531" y="177" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#00d2b4" text-anchor="start">Merchant (dashboard)</text>
+<text x="531" y="202.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Invite-only: register-role needs a</text>
+<text x="531" y="220" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">MerchantAccessGrant for the verified email</text>
+<text x="531" y="237.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Plans, promos, payroll, payouts, keys, webhooks</text>
+<text x="531" y="255" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Sees payment amounts, not customer identities</text>
+<rect x="980" y="152" width="440" height="124" rx="10" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="980" y="152" width="4" height="124" rx="2" fill="#00d2b4" opacity="0.9"/>
+<text x="996" y="177" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#00d2b4" text-anchor="start">Merchant backend / integrator</text>
+<text x="996" y="202.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">REST with sk_test_ / sk_live_ keys (live on mainnet)</text>
+<text x="996" y="220" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">@subscriptonarc/sdk · cli (listen, trigger) · mcp</text>
+<text x="996" y="237.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">OpenAPI, /llms.txt, agent skill, test clocks</text>
+<text x="996" y="255" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Receives HMAC-signed webhooks</text>
+<rect x="1445" y="152" width="440" height="124" rx="10" fill="#141c26" stroke="#e6edf3" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1445" y="152" width="4" height="124" rx="2" fill="#e6edf3" opacity="0.9"/>
+<text x="1461" y="177" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#e6edf3" text-anchor="start">Platform admin</text>
+<text x="1461" y="202.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">admin.subscriptonarc.com</text>
+<text x="1461" y="220" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Root: ADMIN_WALLET_ADDRESSES env (unrevocable)</text>
+<text x="1461" y="237.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Delegates: admin_wallets table, mirrored to Redis</text>
+<text x="1461" y="255" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Every admin action writes AdminAuditLog</text>
+<rect x="1910" y="152" width="440" height="124" rx="10" fill="#141c26" stroke="#ffb547" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1910" y="152" width="4" height="124" rx="2" fill="#ffb547" opacity="0.9"/>
+<text x="1926" y="177" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#ffb547" text-anchor="start">Schedulers</text>
+<text x="1926" y="202.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">GitHub Actions: keepers.yml, sponsor-health.yml</text>
+<text x="1926" y="220" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Vercel Cron (vercel.json): keeper/vault-draw only</text>
+<text x="1926" y="237.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Authorization: Bearer KEEPER_SECRET</text>
+<text x="1926" y="255" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">(CRON_SECRET also accepted). Schedule in panel 7</text>
+<rect x="30" y="330" width="2340" height="170" rx="14" fill="#0f151c" stroke="#26323f" stroke-width="1"/>
+<text x="50" y="358" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start">2 · Edge: Cloudflare DNS → Vercel → src/proxy.ts</text>
+<line x1="270" y1="278" x2="270" y2="332" stroke="#9aa7b4" stroke-width="1.6" marker-end="url(#m9aa7b4)"/>
+<text x="278" y="309" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#9aa7b4" text-anchor="start">HTTPS</text>
+<line x1="735" y1="278" x2="735" y2="332" stroke="#9aa7b4" stroke-width="1.6" marker-end="url(#m9aa7b4)"/>
+<line x1="1200" y1="278" x2="1200" y2="332" stroke="#9aa7b4" stroke-width="1.6" marker-end="url(#m9aa7b4)"/>
+<line x1="1665" y1="278" x2="1665" y2="332" stroke="#9aa7b4" stroke-width="1.6" marker-end="url(#m9aa7b4)"/>
+<rect x="50" y="374" width="365" height="54" rx="8" fill="#141c26" stroke="#26323f"/>
+<text x="62" y="396" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start">subscriptonarc.com</text>
+<text x="62" y="416" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">308 → www (canonical)</text>
+<rect x="437" y="374" width="365" height="54" rx="8" fill="#141c26" stroke="#26323f"/>
+<text x="449" y="396" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start">www.</text>
+<text x="449" y="416" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">marketing, legal, signup, /login</text>
+<rect x="824" y="374" width="365" height="54" rx="8" fill="#141c26" stroke="#26323f"/>
+<text x="836" y="396" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start">dashboard.</text>
+<text x="836" y="416" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">/dashboard /merchant /user · JWT or 302 /login</text>
+<rect x="1211" y="374" width="365" height="54" rx="8" fill="#141c26" stroke="#26323f"/>
+<text x="1223" y="396" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start">pay.</text>
+<text x="1223" y="416" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">/pay/[id], /receipt/[id] (checkout)</text>
+<rect x="1598" y="374" width="365" height="54" rx="8" fill="#141c26" stroke="#26323f"/>
+<text x="1610" y="396" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start">docs.</text>
+<text x="1610" y="416" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">/docs/** (one canonical home)</text>
+<rect x="1985" y="374" width="365" height="54" rx="8" fill="#141c26" stroke="#26323f"/>
+<text x="1997" y="396" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start">admin.</text>
+<text x="1997" y="416" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">/admin · JWT + wallet allowlist</text>
+<text x="50" y="458" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">JWT cookie subscript_session_token verified with jose (params mirrored in src/lib/auth.ts) · Upstash rate limits on auth and sensitive paths · security headers from next.config.mjs</text>
+<text x="50" y="480" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#ffb547" text-anchor="start">/api/* skips the proxy's auth gate: every route handler authorizes itself (session JWT, API key, admin session, or keeper Bearer secret).</text>
+<rect x="30" y="540" width="2340" height="500" rx="14" fill="#0f151c" stroke="#26323f" stroke-width="1"/>
+<text x="50" y="568" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start">3 · Next.js 16 App Router on Vercel: 208 API route handlers + pages</text>
+<text x="2350" y="568" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6b7785" text-anchor="end">routes stay thin; logic lives in src/lib</text>
+<line x1="1200" y1="500" x2="1200" y2="540" stroke="#9aa7b4" stroke-width="1.6" marker-end="url(#m9aa7b4)"/>
+<text x="1208" y="524" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#9aa7b4" text-anchor="start">request</text>
+<rect x="50" y="584" width="365" height="215" rx="10" fill="#141c26" stroke="#ccff00" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="50" y="584" width="4" height="215" rx="2" fill="#ccff00" opacity="0.9"/>
+<text x="66" y="609" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#ccff00" text-anchor="start">Auth &amp; identity</text>
+<text x="66" y="629" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">/api/auth/*</text>
+<text x="66" y="648.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Email OTP: otp/send → otp/verify</text>
+<text x="66" y="666" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Google via Circle: circle/google/*</text>
+<text x="66" y="683.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">External wallet SIWE: nonce → verify-signature</text>
+<text x="66" y="701" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">All three mint the session JWT cookie</text>
+<text x="66" y="718.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Embedded Circle wallet provisioned</text>
+<text x="66" y="736" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">register-role: USER or ENTERPRISE</text>
+<text x="66" y="753.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Captcha: Cloudflare Turnstile</text>
+<rect x="437" y="584" width="365" height="215" rx="10" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="437" y="584" width="4" height="215" rx="2" fill="#00d2b4" opacity="0.9"/>
+<text x="453" y="609" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#00d2b4" text-anchor="start">One-time checkout</text>
+<text x="453" y="629" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">/api/intent · /api/payment-links</text>
+<text x="453" y="648.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Intent = one-time order, invoice, ticket, pass</text>
+<text x="453" y="666" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">(never creates a recurring plan)</text>
+<text x="453" y="683.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Becomes a payment link at pay.…/pay/[id]</text>
+<text x="453" y="701" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Payer calls Router.depositForMerchant</text>
+<text x="453" y="718.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">with memo = receiptId</text>
+<text x="453" y="736" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Verified: payment-links/verify + worker</text>
+<text x="453" y="753.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Receipts: /receipt/[id], /api/receipts/*</text>
+<rect x="824" y="584" width="365" height="215" rx="10" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="824" y="584" width="4" height="215" rx="2" fill="#00d2b4" opacity="0.9"/>
+<text x="840" y="609" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#00d2b4" text-anchor="start">Recurring subscriptions</text>
+<text x="840" y="629" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">/api/v1/plans · /api/v1/subscriptions</text>
+<text x="840" y="648.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Checkout page: /subscribe/[planId]</text>
+<text x="840" y="666" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">/api/user/subscription/{subscribe, change,</text>
+<text x="840" y="683.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  upgrade, downgrade, cancel, resume}</text>
+<text x="840" y="701" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Upgrade now; downgrade at next renewal</text>
+<text x="840" y="718.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  (atomic PSA v3 replaceSubscription)</text>
+<text x="840" y="736" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Promos / introductory pricing, dunning</text>
+<text x="840" y="753.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Test clocks: /api/test/clocks/** (test mode)</text>
+<rect x="1211" y="584" width="365" height="215" rx="10" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1211" y="584" width="4" height="215" rx="2" fill="#00d2b4" opacity="0.9"/>
+<text x="1227" y="609" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#00d2b4" text-anchor="start">Metered usage vaults</text>
+<text x="1227" y="629" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">/api/user/vault/* · /api/v1/commits</text>
+<text x="1227" y="648.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">commit, topup, withdraw, reclaim, sync,</text>
+<text x="1227" y="666" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">cancel-service, resume-service, auto-topup</text>
+<text x="1227" y="683.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">report-usage (merchant TEST key only) accrues</text>
+<text x="1227" y="701" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  usage; refuses it if the vault is inactive</text>
+<text x="1227" y="718.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">/api/merchant/vault/claim → merchantClaim</text>
+<text x="1227" y="736" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">/api/merchant/vault/commit-config</text>
+<text x="1227" y="753.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Admin kill switch for usage vaults</text>
+<rect x="1598" y="584" width="365" height="215" rx="10" fill="#141c26" stroke="#ccff00" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1598" y="584" width="4" height="215" rx="2" fill="#ccff00" opacity="0.9"/>
+<text x="1614" y="609" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#ccff00" text-anchor="start">Wallet, P2P &amp; messaging</text>
+<text x="1614" y="629" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">/api/user/wallet/* · /api/user/dm*</text>
+<text x="1614" y="648.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">send, send/status, estimate-fee, export</text>
+<text x="1614" y="666" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">P2P links: /api/user/payment-links/[id]/pay</text>
+<text x="1614" y="683.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">DMs, payment requests, invites, blocks</text>
+<text x="1614" y="701" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Transaction PIN: /api/user/transaction-pin/*</text>
+<text x="1614" y="718.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Spending limits on outgoing money</text>
+<text x="1614" y="736" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Deposits feed: /api/user/deposits</text>
+<text x="1614" y="753.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Commit pages: /commit/[slug], sub-users</text>
+<rect x="1985" y="584" width="365" height="215" rx="10" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1985" y="584" width="4" height="215" rx="2" fill="#00d2b4" opacity="0.9"/>
+<text x="2001" y="609" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#00d2b4" text-anchor="start">Payroll &amp; payouts</text>
+<text x="2001" y="629" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">/api/merchant/payroll/*</text>
+<text x="2001" y="648.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Campaigns with recipients and paydays</text>
+<text x="2001" y="666" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">permit-sign: org signs one Permit2 allowance</text>
+<text x="2001" y="683.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Executed by keeper /api/internal/payroll</text>
+<text x="2001" y="701" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Router balance: withdraw / withdrawTo</text>
+<text x="2001" y="718.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  (1% fee to treasury), batch payouts</text>
+<text x="2001" y="736" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Merchant alias, display name, profile</text>
+<rect x="50" y="819" width="365" height="200" rx="10" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="50" y="819" width="4" height="200" rx="2" fill="#00d2b4" opacity="0.9"/>
+<text x="66" y="844" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#00d2b4" text-anchor="start">Integrator config</text>
+<text x="66" y="864" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">/api/merchant/* · /api/webhooks/*</text>
+<text x="66" y="883.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">api-keys, plans, promotions, automations</text>
+<text x="66" y="901" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">webhooks/endpoints (+ rotate-secret, verify)</text>
+<text x="66" y="918.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">webhooks/{events, replay, resend, test}</text>
+<text x="66" y="936" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">/api/v1/events, /api/v1/webhook-deliveries</text>
+<text x="66" y="953.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">/api/openapi, /api/cli/*, mcp-server-card</text>
+<text x="66" y="971" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">/api/health/contracts, /api/rates</text>
+<rect x="437" y="819" width="365" height="200" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="437" y="819" width="4" height="200" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="453" y="844" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Inbound webhooks</text>
+<text x="453" y="864" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">POST /api/webhooks</text>
+<text x="453" y="883.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Circle transaction notifications</text>
+<text x="453" y="901" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Signature checked (lib/webhooks/circleSignature)</text>
+<text x="453" y="918.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Persisted as a reconciliation event</text>
+<text x="453" y="936" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  before 200, else 5xx so Circle retries</text>
+<text x="453" y="953.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Processed by cron/reconcile</text>
+<rect x="824" y="819" width="365" height="200" rx="10" fill="#141c26" stroke="#e6edf3" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="824" y="819" width="4" height="200" rx="2" fill="#e6edf3" opacity="0.9"/>
+<text x="840" y="844" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#e6edf3" text-anchor="start">Admin console</text>
+<text x="840" y="864" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">/api/admin/*</text>
+<text x="840" y="883.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">getAdminSession() re-checked in every handler</text>
+<text x="840" y="901" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">KYC review, merchant access + verification,</text>
+<text x="840" y="918.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  merchant display names</text>
+<text x="840" y="936" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Bans, withdrawal holds, flags, broadcasts</text>
+<text x="840" y="953.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Refunds, payment reconciliation, analytics</text>
+<text x="840" y="971" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">System health, relayer balances, settings</text>
+<rect x="1211" y="819" width="365" height="200" rx="10" fill="#141c26" stroke="#ccff00" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1211" y="819" width="4" height="200" rx="2" fill="#ccff00" opacity="0.9"/>
+<text x="1227" y="844" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#ccff00" text-anchor="start">Account &amp; compliance</text>
+<text x="1227" y="864" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">/api/kyc · /api/user/account/*</text>
+<text x="1227" y="883.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">KYC tiers gate features (provider-agnostic)</text>
+<text x="1227" y="901" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">gdpr-export, account delete (30-day purge)</text>
+<text x="1227" y="918.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Settings, notifications, web push subscribe</text>
+<text x="1227" y="936" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Support tickets, referrals</text>
+<text x="1227" y="953.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Waitlist, merchant-access/request</text>
+<rect x="1598" y="819" width="365" height="200" rx="10" fill="#141c26" stroke="#ffb547" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1598" y="819" width="4" height="200" rx="2" fill="#ffb547" opacity="0.9"/>
+<text x="1614" y="844" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#ffb547" text-anchor="start">Keeper endpoints</text>
+<text x="1614" y="864" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">/api/cron/* · /api/keeper/* · /api/internal/*</text>
+<text x="1614" y="883.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Bearer KEEPER_SECRET (or CRON_SECRET)</text>
+<text x="1614" y="901" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Idempotent: an over-run never double-charges</text>
+<text x="1614" y="918.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Charge only the latest due sequence,</text>
+<text x="1614" y="936" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  so a keeper outage never back-charges</text>
+<text x="1614" y="953.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Advisory locks: billing, draw, top-up</text>
+<text x="1614" y="971" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Full schedule: panel 7</text>
+<rect x="1985" y="819" width="365" height="200" rx="10" fill="#141c26" stroke="#6b7280" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="6 5"/>
+<rect x="1985" y="819" width="4" height="200" rx="2" fill="#6b7280" opacity="0.45"/>
+<text x="2001" y="844" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#9aa7b4" text-anchor="start">Off, gated or retired</text>
+<text x="2001" y="864" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">kept in code, not live</text>
+<text x="2001" y="883.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">CCTP cross-chain (/api/user/cctp/*,</text>
+<text x="2001" y="901" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  keeper/cctp): off until Arc mainnet CCTP</text>
+<text x="2001" y="918.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Fiat on-ramp, funding intents: env-gated</text>
+<text x="2001" y="936" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Premium merchant tiers retired: premium/*,</text>
+<text x="2001" y="953.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  cron/billing, internal/billing → HTTP 410</text>
+<text x="2001" y="971" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Kafka module (src/lib/kafka): unused</text>
+<path d="M 2310 276 L 2310 350 L 2358 350 L 2358 1033 L 1780.5 1033 L 1780.5 1022" fill="none" stroke="#ffb547" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#mffb547)"/>
+<text x="2350" y="344" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#ffb547" text-anchor="end">keeper calls (no edge auth gate)</text>
+<rect x="30" y="1080" width="2340" height="250" rx="14" fill="#0f151c" stroke="#26323f" stroke-width="1"/>
+<text x="50" y="1108" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start">4 · Domain layer (src/lib)</text>
+<line x1="1200" y1="1040" x2="1200" y2="1080" stroke="#9aa7b4" stroke-width="1.6" marker-end="url(#m9aa7b4)"/>
+<text x="1208" y="1064" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#9aa7b4" text-anchor="start">call</text>
+<rect x="50" y="1124" width="365" height="188" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="50" y="1124" width="4" height="188" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="66" y="1149" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Custody</text>
+<text x="66" y="1169" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">lib/custody</text>
+<text x="66" y="1188.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Every user-wallet signature goes here</text>
+<text x="66" y="1206" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Circle contract-execution + signTypedData,</text>
+<text x="66" y="1223.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  authorized by the entity secret</text>
+<text x="66" y="1241" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Deterministic idempotency keys: a retry</text>
+<text x="66" y="1258.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  reuses the same key, never double-submits</text>
+<text x="66" y="1276" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Wallets are ERC-4337 smart accounts</text>
+<rect x="437" y="1124" width="365" height="188" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="437" y="1124" width="4" height="188" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="453" y="1149" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Gas sponsorship</text>
+<text x="453" y="1169" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">lib/sponsor</text>
+<text x="453" y="1188.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Arc gas is paid in USDC by the signer</text>
+<text x="453" y="1206" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Merchant commerce (pay, subscribe, commit):</text>
+<text x="453" y="1223.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  SPONSOR_PRIVATE_KEY EOA tops up gas</text>
+<text x="453" y="1241" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  just in time; fails closed if it can't</text>
+<text x="453" y="1258.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">User sends and withdrawals: the user pays</text>
+<text x="453" y="1276" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  the fee (to GAS_FEE_TREASURY_ADDRESS)</text>
+<text x="453" y="1293.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Emergency stop in system settings</text>
+<rect x="824" y="1124" width="365" height="188" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="824" y="1124" width="4" height="188" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="840" y="1149" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Settlement verification</text>
+<text x="840" y="1169" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">lib/payments</text>
+<text x="840" y="1188.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Proves payment from contract EVENTS:</text>
+<text x="840" y="1206" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  SubscriptionCreated, DepositWithMemo,</text>
+<text x="840" y="1223.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  USDC Transfer, never tx.to / tx.from</text>
+<text x="840" y="1241" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Payment-link verification worker</text>
+<text x="840" y="1258.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Reconciliation queue, orphan sweeper,</text>
+<text x="840" y="1276" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  settlement receipt recovery</text>
+<rect x="1211" y="1124" width="365" height="188" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1211" y="1124" width="4" height="188" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="1227" y="1149" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Events &amp; webhooks</text>
+<text x="1227" y="1169" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">lib/events · lib/webhookOutbox</text>
+<text x="1227" y="1188.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Families: payment, checkout, subscription,</text>
+<text x="1227" y="1206" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  promotion, vault, payout / payroll</text>
+<text x="1227" y="1223.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Outbox row → HMAC-signed delivery,</text>
+<text x="1227" y="1241" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  sent inline and swept by cron/reconcile</text>
+<text x="1227" y="1258.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Up to 15 tries, 1s→~1h backoff, dead-letter</text>
+<text x="1227" y="1276" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Secrets encrypted; 24h rotation overlap</text>
+<rect x="1598" y="1124" width="365" height="188" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1598" y="1124" width="4" height="188" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="1614" y="1149" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Subscription core</text>
+<text x="1614" y="1169" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">lib/subscriptions</text>
+<text x="1614" y="1188.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">contractBinding: key = (contract, subId)</text>
+<text x="1614" y="1206" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  since a PSA redeploy restarts ids at 1</text>
+<text x="1614" y="1223.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Active PSA v3 plus legacy PSAs still billed</text>
+<text x="1614" y="1241" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">driftHealer reconciles DB with chain</text>
+<text x="1614" y="1258.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">planChange, promotions, entitlement</text>
+<text x="1614" y="1276" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Allowance runway, deferred resume</text>
+<rect x="1985" y="1124" width="365" height="188" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1985" y="1124" width="4" height="188" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="2001" y="1149" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Network &amp; guards</text>
+<text x="2001" y="1169" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">lib/network · lib/spendingLimits</text>
+<text x="2001" y="1188.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">NEXT_PUBLIC_ENVIRONMENT: testnet | mainnet</text>
+<text x="2001" y="1206" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Mainnet is fail-closed:</text>
+<text x="2001" y="1223.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  assertFinancialNetworkReady() refuses</text>
+<text x="2001" y="1241" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  to settle on a missing address</text>
+<text x="2001" y="1258.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Addresses: lib/contracts/constants (env)</text>
+<text x="2001" y="1276" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Spending limits, PIN, account halt, KYC</text>
+<rect x="30" y="1370" width="2340" height="560" rx="14" fill="#0f151c" stroke="#26323f" stroke-width="1"/>
+<text x="50" y="1398" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start">5 · Where state and money live</text>
+<text x="50" y="1424" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#5aa9ff" text-anchor="start">Off-chain services (the why)</text>
+<rect x="50" y="1560" width="495" height="106" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="50" y="1560" width="4" height="106" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="66" y="1585" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Supabase Postgres</text>
+<text x="66" y="1610.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Prisma 7 · 67 models · 128 SQL migrations</text>
+<text x="66" y="1628" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">supabase/migrations is the schema authority</text>
+<text x="66" y="1645.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Applied at build; every module reads/writes it</text>
+<rect x="50" y="1440" width="495" height="106" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="50" y="1440" width="4" height="106" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="66" y="1465" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Circle Web3 Services</text>
+<text x="66" y="1490.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Developer-controlled MPC wallets (no keys leave)</text>
+<text x="66" y="1508" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Submits user operations to Arc</text>
+<text x="66" y="1525.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Sends transaction notifications back</text>
+<rect x="565" y="1560" width="495" height="106" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="565" y="1560" width="4" height="106" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="581" y="1585" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Upstash Redis</text>
+<text x="581" y="1610.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Proxy + distributed rate limits</text>
+<text x="581" y="1628" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Admin allowlist mirror readable at the proxy</text>
+<rect x="565" y="1440" width="495" height="106" rx="10" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="565" y="1440" width="4" height="106" rx="2" fill="#00d2b4" opacity="0.9"/>
+<text x="581" y="1465" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#00d2b4" text-anchor="start">Merchant webhook endpoints</text>
+<text x="581" y="1490.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Receive signed events; unlock the order,</text>
+<text x="581" y="1508" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">account or entitlement</text>
+<text x="581" y="1525.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">PENDING_VERIFICATION → ACTIVE → FAILING</text>
+<rect x="50" y="1680" width="495" height="106" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="50" y="1680" width="4" height="106" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="66" y="1705" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Resend email · Web Push (VAPID)</text>
+<text x="66" y="1730.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Email outbox drained every 5 min</text>
+<text x="66" y="1748" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Receipts, OTP, security, ops mail</text>
+<text x="66" y="1765.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Push for notifications and alerts</text>
+<rect x="565" y="1680" width="495" height="106" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="565" y="1680" width="4" height="106" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="581" y="1705" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Arc RPC · Etherscan v2</text>
+<text x="581" y="1730.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">rpc.mainnet.arc.io (+ env fallbacks)</text>
+<text x="581" y="1748" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Etherscan v2 indexes external USDC deposits</text>
+<text x="581" y="1765.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">(RPC getLogs alone caps the window)</text>
+<rect x="50" y="1800" width="495" height="106" rx="10" fill="#141c26" stroke="#5aa9ff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="50" y="1800" width="4" height="106" rx="2" fill="#5aa9ff" opacity="0.9"/>
+<text x="66" y="1825" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#5aa9ff" text-anchor="start">Sentry · PostHog</text>
+<text x="66" y="1850.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Errors and tracing (sentry.*.config.ts)</text>
+<text x="66" y="1868" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Product analytics</text>
+<rect x="565" y="1800" width="495" height="106" rx="10" fill="#141c26" stroke="#ff7a90" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="565" y="1800" width="4" height="106" rx="2" fill="#ff7a90" opacity="0.9"/>
+<text x="581" y="1825" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#ff7a90" text-anchor="start">Hot keys held by the server</text>
+<text x="581" y="1850.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">PRIVATE_KEY: billing, payroll keeper EOA</text>
+<text x="581" y="1868" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">KEEPER_PRIVATE_KEY: Vault authorized drawer</text>
+<text x="581" y="1885.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">SPONSOR_PRIVATE_KEY: gas top-ups</text>
+<rect x="1090" y="1410" width="1260" height="504" rx="12" fill="#120f1c" stroke="#b48cff" stroke-opacity="0.7" stroke-width="1.4"/>
+<text x="1108" y="1436" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="800" fill="#b48cff" text-anchor="start">Arc Mainnet (chain 5042): the money</text>
+<text x="2332" y="1436" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6b7785" text-anchor="end">USDC is the gas token · 18 decimals native, 6 at ERC-20</text>
+<rect x="1108" y="1452" width="602" height="178" rx="10" fill="#141c26" stroke="#b48cff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1108" y="1452" width="4" height="178" rx="2" fill="#b48cff" opacity="0.9"/>
+<text x="1124" y="1477" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#b48cff" text-anchor="start">SubScriptPSA (immutable)</text>
+<text x="1124" y="1497" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">recurring authorizations</text>
+<text x="1124" y="1516.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">createSubscription (+ intro terms, deferred first)</text>
+<text x="1124" y="1534" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">executePayment(subId, seq) · cancel · modify · replace</text>
+<text x="1124" y="1551.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Each charge: 99% → merchant wallet, 1% → treasury</text>
+<text x="1124" y="1569" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">One sequence chargeable per window; bitmap stops replays</text>
+<text x="1124" y="1586.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Redeploy = new contract + data migration, not upgrade</text>
+<rect x="1730" y="1452" width="602" height="178" rx="10" fill="#141c26" stroke="#b48cff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1730" y="1452" width="4" height="178" rx="2" fill="#b48cff" opacity="0.9"/>
+<text x="1746" y="1477" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#b48cff" text-anchor="start">SubScriptRouter (UUPS, pausable)</text>
+<text x="1746" y="1497" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">one-time checkout balances</text>
+<text x="1746" y="1516.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">depositForMerchant(merchant, amount, memo)</text>
+<text x="1746" y="1534" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  → merchant balance + DepositWithMemo event</text>
+<text x="1746" y="1551.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">withdraw / withdrawTo: 1% fee → treasury</text>
+<text x="1746" y="1569" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">executeBatchPayout, payout destinations</text>
+<text x="1746" y="1586.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">setMerchantTier, rescueERC20 (owner)</text>
+<rect x="1108" y="1646" width="602" height="120" rx="10" fill="#141c26" stroke="#b48cff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1108" y="1646" width="4" height="120" rx="2" fill="#b48cff" opacity="0.9"/>
+<text x="1124" y="1671" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#b48cff" text-anchor="start">SubScriptConfidential</text>
+<text x="1124" y="1691" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">extends SubScriptPSA</text>
+<text x="1124" y="1710.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">commitViewKey · executeBatchPayout</text>
+<text x="1124" y="1728" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Encrypted batch history readable with a view key</text>
+<rect x="1730" y="1646" width="602" height="196" rx="10" fill="#141c26" stroke="#b48cff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1730" y="1646" width="4" height="196" rx="2" fill="#b48cff" opacity="0.9"/>
+<text x="1746" y="1671" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#b48cff" text-anchor="start">SubScriptVault (UUPS, pausable)</text>
+<text x="1746" y="1691" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7785" text-anchor="start">metered escrow</text>
+<text x="1746" y="1710.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">commit: escrow; activates at 2 USDC, starts cycle lock</text>
+<text x="1746" y="1728" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">drawUsageFor (authorized drawer, after the lock):</text>
+<text x="1746" y="1745.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  min(usage, escrow, 2 USDC) → merchantClaimable,</text>
+<text x="1746" y="1763" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">  remainder → userRefundable; cycle closes</text>
+<text x="1746" y="1780.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">merchantClaim (1% fee) · claimRefund · withdrawSurplus</text>
+<text x="1746" y="1798" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">raiseDispute / resolveDispute · reclaim after 7 days</text>
+<rect x="1108" y="1782" width="291" height="112" rx="10" fill="#141c26" stroke="#b48cff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1108" y="1782" width="4" height="112" rx="2" fill="#b48cff" opacity="0.9"/>
+<text x="1124" y="1807" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#b48cff" text-anchor="start">USDC</text>
+<text x="1124" y="1832.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">0x3600…0000</text>
+<text x="1124" y="1850" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Native gas + ERC-20</text>
+<rect x="1419" y="1782" width="291" height="112" rx="10" fill="#141c26" stroke="#b48cff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1419" y="1782" width="4" height="112" rx="2" fill="#b48cff" opacity="0.9"/>
+<text x="1435" y="1807" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#b48cff" text-anchor="start">Treasury</text>
+<text x="1435" y="1832.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">TREASURY_ADDRESS</text>
+<text x="1435" y="1850" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Receives every 1% fee</text>
+<rect x="1730" y="1858" width="291" height="36" rx="10" fill="#141c26" stroke="#b48cff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="1730" y="1858" width="4" height="36" rx="2" fill="#b48cff" opacity="0.9"/>
+<text x="1746" y="1881" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#b48cff" text-anchor="start">Permit2 (payroll)</text>
+<rect x="2041" y="1858" width="291" height="36" rx="10" fill="#141c26" stroke="#b48cff" stroke-opacity="0.85" stroke-width="1.4"/>
+<rect x="2041" y="1858" width="4" height="36" rx="2" fill="#b48cff" opacity="0.9"/>
+<text x="2057" y="1881" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#b48cff" text-anchor="start">Arc memo contract</text>
+<line x1="250" y1="1330" x2="250" y2="1440" stroke="#5aa9ff" stroke-width="1.6" marker-end="url(#m5aa9ff)"/>
+<text x="258" y="1389" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#5aa9ff" text-anchor="start">sign via Circle</text>
+<line x1="1391" y1="1330" x2="905" y2="1440" stroke="#00d2b4" stroke-width="1.6" marker-end="url(#m00d2b4)"/>
+<text x="1156" y="1389" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#00d2b4" text-anchor="start">signed webhooks</text>
+<line x1="1778" y1="1330" x2="1390" y2="1410" stroke="#b48cff" stroke-width="1.6" marker-end="url(#mb48cff)"/>
+<text x="1592" y="1374" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#b48cff" text-anchor="start">keeper EOA writes · RPC reads + event logs</text>
+<rect x="30" y="1970" width="2340" height="520" rx="14" fill="#0f151c" stroke="#26323f" stroke-width="1"/>
+<text x="50" y="1998" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="start">6 · Money flows, step by step</text>
+<circle cx="66" cy="2051" r="13" fill="none" stroke="#ccff00" stroke-width="1.6"/>
+<text x="66" y="2056" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="800" fill="#ccff00" text-anchor="middle">1</text>
+<text x="88" y="2056" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">Sign in</text>
+<rect x="220" y="2014" width="210" height="74" rx="8" fill="#141c26" stroke="#ccff00" stroke-opacity="0.55"/>
+<text x="230" y="2047" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Customer opens</text>
+<text x="230" y="2063" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">dashboard.…/login</text>
+<line x1="432" y1="2051" x2="454" y2="2051" stroke="#ccff00" stroke-width="1.4" marker-end="url(#mccff00)"/>
+<rect x="456" y="2014" width="210" height="74" rx="8" fill="#141c26" stroke="#ccff00" stroke-opacity="0.55"/>
+<text x="466" y="2047" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">/api/auth: email OTP,</text>
+<text x="466" y="2063" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">Google via Circle, or SIWE</text>
+<line x1="668" y1="2051" x2="690" y2="2051" stroke="#ccff00" stroke-width="1.4" marker-end="url(#mccff00)"/>
+<rect x="692" y="2014" width="210" height="74" rx="8" fill="#141c26" stroke="#ccff00" stroke-opacity="0.55"/>
+<text x="702" y="2047" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Circle MPC wallet</text>
+<text x="702" y="2063" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">provisioned (custody)</text>
+<line x1="904" y1="2051" x2="926" y2="2051" stroke="#ccff00" stroke-width="1.4" marker-end="url(#mccff00)"/>
+<rect x="928" y="2014" width="210" height="74" rx="8" fill="#141c26" stroke="#ccff00" stroke-opacity="0.55"/>
+<text x="938" y="2047" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Session JWT cookie</text>
+<text x="938" y="2063" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">subscript_session_token</text>
+<line x1="1140" y1="2051" x2="1162" y2="2051" stroke="#ccff00" stroke-width="1.4" marker-end="url(#mccff00)"/>
+<rect x="1164" y="2014" width="210" height="74" rx="8" fill="#141c26" stroke="#ccff00" stroke-opacity="0.55"/>
+<text x="1174" y="2047" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">proxy.ts checks JWT,</text>
+<text x="1174" y="2063" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">/dashboard-router picks</text>
+<line x1="1376" y1="2051" x2="1398" y2="2051" stroke="#ccff00" stroke-width="1.4" marker-end="url(#mccff00)"/>
+<rect x="1400" y="2014" width="210" height="74" rx="8" fill="#141c26" stroke="#ccff00" stroke-opacity="0.55"/>
+<text x="1410" y="2047" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">User or merchant</text>
+<text x="1410" y="2063" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">dashboard (AccountRole)</text>
+<circle cx="66" cy="2131" r="13" fill="none" stroke="#00d2b4" stroke-width="1.6"/>
+<text x="66" y="2136" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="800" fill="#00d2b4" text-anchor="middle">2</text>
+<text x="88" y="2136" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">One-time</text>
+<rect x="220" y="2094" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="230" y="2127" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Merchant server</text>
+<text x="230" y="2143" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">POST /api/intent</text>
+<line x1="432" y1="2131" x2="454" y2="2131" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="456" y="2094" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="466" y="2127" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Payment link at</text>
+<text x="466" y="2143" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">pay.…/pay/[id]</text>
+<line x1="668" y1="2131" x2="690" y2="2131" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="692" y="2094" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="702" y="2119" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Payer: Router.deposit-</text>
+<text x="702" y="2135" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">ForMerchant(memo);</text>
+<text x="702" y="2151" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">sponsor covers gas</text>
+<line x1="904" y1="2131" x2="926" y2="2131" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="928" y="2094" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="938" y="2119" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Worker matches the</text>
+<text x="938" y="2135" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">DepositWithMemo event;</text>
+<text x="938" y="2151" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">reconcile is backstop</text>
+<line x1="1140" y1="2131" x2="1162" y2="2131" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="1164" y="2094" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="1174" y="2127" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Receipt + signed</text>
+<text x="1174" y="2143" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">payment.* webhook</text>
+<line x1="1376" y1="2131" x2="1398" y2="2131" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="1400" y="2094" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="1410" y="2127" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Merchant withdraws:</text>
+<text x="1410" y="2143" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">1% fee → treasury</text>
+<circle cx="66" cy="2211" r="13" fill="none" stroke="#00d2b4" stroke-width="1.6"/>
+<text x="66" y="2216" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="800" fill="#00d2b4" text-anchor="middle">3</text>
+<text x="88" y="2216" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">Recurring</text>
+<rect x="220" y="2174" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="230" y="2207" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Plan from /api/v1/plans</text>
+<text x="230" y="2223" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">or the dashboard</text>
+<line x1="432" y1="2211" x2="454" y2="2211" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="456" y="2174" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="466" y="2207" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Customer checks out</text>
+<text x="466" y="2223" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">at /subscribe/[planId]</text>
+<line x1="668" y1="2211" x2="690" y2="2211" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="692" y="2174" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="702" y="2199" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">USDC allowance +</text>
+<text x="702" y="2215" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">PSA.createSubscription</text>
+<text x="702" y="2231" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">(custody or own wallet)</text>
+<line x1="904" y1="2211" x2="926" y2="2211" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="928" y="2174" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="938" y="2199" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">SubscriptionCreated</text>
+<text x="938" y="2215" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">verified; row keyed</text>
+<text x="938" y="2231" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">(contract, subId)</text>
+<line x1="1140" y1="2211" x2="1162" y2="2211" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="1164" y="2174" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="1174" y="2199" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Hourly customer-billing:</text>
+<text x="1174" y="2215" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">keeper EOA calls</text>
+<text x="1174" y="2231" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">PSA.executePayment</text>
+<line x1="1376" y1="2211" x2="1398" y2="2211" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="1400" y="2174" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="1410" y="2199" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">99% → merchant wallet,</text>
+<text x="1410" y="2215" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">1% → treasury;</text>
+<text x="1410" y="2231" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">subscription.* webhook</text>
+<circle cx="66" cy="2291" r="13" fill="none" stroke="#00d2b4" stroke-width="1.6"/>
+<text x="66" y="2296" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="800" fill="#00d2b4" text-anchor="middle">4</text>
+<text x="88" y="2296" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">Metered</text>
+<rect x="220" y="2254" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="230" y="2287" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">VaultCommitIntent saved</text>
+<text x="230" y="2303" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">before custody submit</text>
+<line x1="432" y1="2291" x2="454" y2="2291" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="456" y="2254" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="466" y="2287" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Vault.commit escrows</text>
+<text x="466" y="2303" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">USDC (2 USDC cycle cap)</text>
+<line x1="668" y1="2291" x2="690" y2="2291" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="692" y="2254" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="702" y="2279" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Merchant reports usage</text>
+<text x="702" y="2295" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">(API key); accrues in</text>
+<text x="702" y="2311" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">metered_usage_reports</text>
+<line x1="904" y1="2291" x2="926" y2="2291" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="928" y="2254" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="938" y="2279" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Daily vault-draw: drawer</text>
+<text x="938" y="2295" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">key calls drawUsageFor</text>
+<text x="938" y="2311" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">after the cycle lock</text>
+<line x1="1140" y1="2291" x2="1162" y2="2291" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="1164" y="2254" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="1174" y="2279" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Draw → merchantClaimable,</text>
+<text x="1174" y="2295" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">rest → userRefundable;</text>
+<text x="1174" y="2311" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">vault.* webhook</text>
+<line x1="1376" y1="2291" x2="1398" y2="2291" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="1400" y="2254" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="1410" y="2279" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">merchantClaim (1% fee);</text>
+<text x="1410" y="2295" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">vault-topup re-commits</text>
+<text x="1410" y="2311" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">within the user's caps</text>
+<circle cx="66" cy="2371" r="13" fill="none" stroke="#00d2b4" stroke-width="1.6"/>
+<text x="66" y="2376" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="800" fill="#00d2b4" text-anchor="middle">5</text>
+<text x="88" y="2376" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">Payroll</text>
+<rect x="220" y="2334" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="230" y="2367" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Merchant builds a</text>
+<text x="230" y="2383" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">campaign + recipients</text>
+<line x1="432" y1="2371" x2="454" y2="2371" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="456" y="2334" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="466" y="2367" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Org signs one Permit2</text>
+<text x="466" y="2383" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">allowance (permit-sign)</text>
+<line x1="668" y1="2371" x2="690" y2="2371" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="692" y="2334" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="702" y="2367" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Daily internal/payroll</text>
+<text x="702" y="2383" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">claims each due payday</text>
+<line x1="904" y1="2371" x2="926" y2="2371" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="928" y="2334" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="938" y="2367" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Permit2.transferFrom</text>
+<text x="938" y="2383" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">org → each recipient</text>
+<line x1="1140" y1="2371" x2="1162" y2="2371" stroke="#00d2b4" stroke-width="1.4" marker-end="url(#m00d2b4)"/>
+<rect x="1164" y="2334" width="210" height="74" rx="8" fill="#141c26" stroke="#00d2b4" stroke-opacity="0.55"/>
+<text x="1174" y="2367" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">payroll.* / payout.*</text>
+<text x="1174" y="2383" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">webhooks</text>
+<circle cx="66" cy="2451" r="13" fill="none" stroke="#ccff00" stroke-width="1.6"/>
+<text x="66" y="2456" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="800" fill="#ccff00" text-anchor="middle">6</text>
+<text x="88" y="2456" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">P2P send</text>
+<rect x="220" y="2414" width="210" height="74" rx="8" fill="#141c26" stroke="#ccff00" stroke-opacity="0.55"/>
+<text x="230" y="2447" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">User sends, or pays a</text>
+<text x="230" y="2463" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">P2P link / DM request</text>
+<line x1="432" y1="2451" x2="454" y2="2451" stroke="#ccff00" stroke-width="1.4" marker-end="url(#mccff00)"/>
+<rect x="456" y="2414" width="210" height="74" rx="8" fill="#141c26" stroke="#ccff00" stroke-opacity="0.55"/>
+<text x="466" y="2447" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Transaction PIN +</text>
+<text x="466" y="2463" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">spending-limit checks</text>
+<line x1="668" y1="2451" x2="690" y2="2451" stroke="#ccff00" stroke-width="1.4" marker-end="url(#mccff00)"/>
+<rect x="692" y="2414" width="210" height="74" rx="8" fill="#141c26" stroke="#ccff00" stroke-opacity="0.55"/>
+<text x="702" y="2439" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Direct USDC transfer</text>
+<text x="702" y="2455" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">via custody;</text>
+<text x="702" y="2471" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">no protocol fee</text>
+<line x1="904" y1="2451" x2="926" y2="2451" stroke="#ccff00" stroke-width="1.4" marker-end="url(#mccff00)"/>
+<rect x="928" y="2414" width="210" height="74" rx="8" fill="#141c26" stroke="#ccff00" stroke-opacity="0.55"/>
+<text x="938" y="2439" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">User pays the Arc fee</text>
+<text x="938" y="2455" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">(fee recovery to</text>
+<text x="938" y="2471" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">gas fee treasury)</text>
+<line x1="1140" y1="2451" x2="1162" y2="2451" stroke="#ccff00" stroke-width="1.4" marker-end="url(#mccff00)"/>
+<rect x="1164" y="2414" width="210" height="74" rx="8" fill="#141c26" stroke="#ccff00" stroke-opacity="0.55"/>
+<text x="1174" y="2439" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="start">Status at</text>
+<text x="1174" y="2455" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">/api/user/wallet/</text>
+<text x="1174" y="2471" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9aa7b4" text-anchor="start">send/status</text>
+<text x="1640" y="2030" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#ffb547" text-anchor="start">7 · Keeper schedule (UTC)</text>
+<text x="1640" y="2056" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#6b7785" text-anchor="start">cron</text>
+<text x="1758" y="2056" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#6b7785" text-anchor="start">endpoint</text>
+<text x="2000" y="2056" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#6b7785" text-anchor="start">runner</text>
+<text x="2072" y="2056" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#6b7785" text-anchor="start">job</text>
+<line x1="1640" y1="2064" x2="2350" y2="2064" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2080" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start">*/5</text>
+<text x="1758" y="2080" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start">cron/email-delivery</text>
+<text x="2000" y="2080" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">GHA</text>
+<text x="2072" y="2080" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">send queued email (Resend)</text>
+<line x1="1640" y1="2087.5" x2="2350" y2="2087.5" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2103.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start">*/15</text>
+<text x="1758" y="2103.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start">cron/reconcile</text>
+<text x="2000" y="2103.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">GHA</text>
+<text x="2072" y="2103.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">webhook outbox, Circle events, payment-</text>
+<text x="1640" y="2127" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start"></text>
+<text x="1758" y="2127" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start"></text>
+<text x="2000" y="2127" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start"></text>
+<text x="2072" y="2127" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">link checks, orphans, drift heal, purge</text>
+<line x1="1640" y1="2134.5" x2="2350" y2="2134.5" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2150.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start">*/15</text>
+<text x="1758" y="2150.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start">keeper/vault-topup</text>
+<text x="2000" y="2150.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">GHA</text>
+<text x="2072" y="2150.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">auto top-up, signs as the user, capped</text>
+<line x1="1640" y1="2158" x2="2350" y2="2158" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2174" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start">7,22,37,52</text>
+<text x="1758" y="2174" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start">internal/sponsor-health</text>
+<text x="2000" y="2174" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">GHA</text>
+<text x="2072" y="2174" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">sponsor gas balance alerts</text>
+<line x1="1640" y1="2181.5" x2="2350" y2="2181.5" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2197.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start">7 * * * *</text>
+<text x="1758" y="2197.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start">cron/customer-billing</text>
+<text x="2000" y="2197.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">GHA</text>
+<text x="2072" y="2197.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">renewals, period-end cancels (revoke</text>
+<text x="1640" y="2221" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start"></text>
+<text x="1758" y="2221" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start"></text>
+<text x="2000" y="2221" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start"></text>
+<text x="2072" y="2221" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">on-chain first), revocation retries</text>
+<line x1="1640" y1="2228.5" x2="2350" y2="2228.5" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2244.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start">0 4 daily</text>
+<text x="1758" y="2244.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start">keeper/vault-draw</text>
+<text x="2000" y="2244.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Vercel</text>
+<text x="2072" y="2244.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">settle matured vault cycles</text>
+<line x1="1640" y1="2252" x2="2350" y2="2252" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2268" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start">0 5 daily</text>
+<text x="1758" y="2268" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start">internal/payroll</text>
+<text x="2000" y="2268" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">GHA</text>
+<text x="2072" y="2268" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">due payroll paydays</text>
+<line x1="1640" y1="2275.5" x2="2350" y2="2275.5" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2291.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start">0 7 daily</text>
+<text x="1758" y="2291.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start">cron/kyc-expiry</text>
+<text x="2000" y="2291.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">GHA</text>
+<text x="2072" y="2291.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">expire stale KYC approvals</text>
+<line x1="1640" y1="2299" x2="2350" y2="2299" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2315" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start">0 8 daily</text>
+<text x="1758" y="2315" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start">cron/gdpr-hard-delete</text>
+<text x="2000" y="2315" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">GHA</text>
+<text x="2072" y="2315" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">purge accounts after 30 days</text>
+<line x1="1640" y1="2322.5" x2="2350" y2="2322.5" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2338.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start">40 8 daily</text>
+<text x="1758" y="2338.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start">cron/payment-reminders</text>
+<text x="2000" y="2338.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">GHA</text>
+<text x="2072" y="2338.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">upcoming renewal notices</text>
+<line x1="1640" y1="2346" x2="2350" y2="2346" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2362" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start">manual</text>
+<text x="1758" y="2362" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start">cron/vault-commit-recovery</text>
+<text x="2000" y="2362" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">GHA</text>
+<text x="2072" y="2362" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">resolve stuck commit intents</text>
+<line x1="1640" y1="2369.5" x2="2350" y2="2369.5" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2385.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">manual</text>
+<text x="1758" y="2385.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">keeper/cctp</text>
+<text x="2000" y="2385.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">GHA</text>
+<text x="2072" y="2385.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">CCTP relay (off on mainnet)</text>
+<line x1="1640" y1="2393" x2="2350" y2="2393" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2409" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">0 2, 0 6</text>
+<text x="1758" y="2409" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">cron/billing, internal/billing</text>
+<text x="2000" y="2409" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">GHA</text>
+<text x="2072" y="2409" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">retired: return 410</text>
+<line x1="1640" y1="2416.5" x2="2350" y2="2416.5" stroke="#26323f" stroke-width="0.8"/>
+<text x="1640" y="2432.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#ffb547" text-anchor="start">push/PR</text>
+<text x="1758" y="2432.5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" font-weight="400" fill="#e6edf3" text-anchor="start">contract-health.yml</text>
+<text x="2000" y="2432.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">GHA</text>
+<text x="2072" y="2432.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#9aa7b4" text-anchor="start">deployed code + selectors check</text>
+<line x1="1624" y1="2014" x2="1624" y2="2474" stroke="#26323f"/>
+<rect x="40" y="2509" width="14" height="14" rx="3" fill="#ccff00"/>
+<text x="62" y="2520" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">customer</text>
+<rect x="140" y="2509" width="14" height="14" rx="3" fill="#00d2b4"/>
+<text x="162" y="2520" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">merchant</text>
+<rect x="240" y="2509" width="14" height="14" rx="3" fill="#5aa9ff"/>
+<text x="262" y="2520" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">platform / infra</text>
+<rect x="400" y="2509" width="14" height="14" rx="3" fill="#b48cff"/>
+<text x="422" y="2520" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">on-chain</text>
+<rect x="500" y="2509" width="14" height="14" rx="3" fill="#ffb547"/>
+<text x="522" y="2520" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">keepers</text>
+<rect x="592.5" y="2509" width="14" height="14" rx="3" fill="#ff7a90"/>
+<text x="614.5" y="2520" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">server-held keys</text>
+<rect x="752.5" y="2509" width="14" height="14" rx="3" fill="#6b7280"/>
+<text x="774.5" y="2520" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="start">off / retired</text>
+<text x="2360" y="2520" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6b7785" text-anchor="end">Sources: contracts/*.sol, src/app/api/**, src/lib/**, src/proxy.ts, vercel.json, .github/workflows/*.yml</text>
+</svg>
