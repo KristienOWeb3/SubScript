@@ -8,45 +8,23 @@
  * Auth: a dashboard SESSION cookie OR a Bearer API key (sk_...), matching the companion
  * `/api/user/vault/report-usage`. The merchant identity always comes from the credential. */
 import { NextResponse } from "next/server";
-import { getSessionWallet } from "@/lib/auth";
 import { requireAccountRole } from "@/lib/accounts/roles";
 import { VAULT_STANDARD_COMMIT_MICROS } from "@/lib/vault/onchain";
 import { prisma } from "@/lib/prisma";
-import { hashSecretKey, resolveSecretKeyMode } from "@/lib/apiKeys";
+import { authenticateMerchant } from "@/lib/v1/merchantAuth";
 
 export const maxDuration = 120;
 
-/* Resolve the acting merchant from a dashboard session or a Bearer API key. Returns the
-   lowercased wallet address, or null if neither is present/valid. The merchant identity always
-   comes from the credential (never from the request body), so there is no cross-account risk. */
-async function resolveMerchant(request: Request): Promise<string | null> {
-    const session = await getSessionWallet(request.headers);
-    if (session) return session.toLowerCase();
-
-    const authHeader = request.headers.get("authorization");
-    if (authHeader?.startsWith("Bearer ")) {
-        const secretKey = authHeader.slice(7).trim();
-        if (secretKey && resolveSecretKeyMode(secretKey) === "TEST") {
-            const apiKeyRecord = await prisma.apiKey.findFirst({
-                where: {
-                    revoked: false,
-                    secretKeyHash: hashSecretKey(secretKey),
-                },
-            });
-            if (apiKeyRecord && apiKeyRecord.mode === "TEST") {
-                return apiKeyRecord.walletAddress.toLowerCase();
-            }
-        }
-    }
-    return null;
-}
-
 export async function GET(request: Request) {
     try {
-        const wallet = await resolveMerchant(request);
-        if (!wallet) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        /* Dashboard session or Bearer key (sk_test_, or sk_live_ on a live deployment), via the
+           shared v1 authenticator. The merchant identity always comes from the credential,
+           never from the request, so there is no cross-account risk. */
+        const auth = await authenticateMerchant(request);
+        if (!auth.ok) {
+            return NextResponse.json({ error: auth.error }, { status: auth.status });
         }
+        const wallet = auth.merchantAddress;
         const roleCheck = await requireAccountRole(wallet, "ENTERPRISE");
         if (!roleCheck.ok) {
             return NextResponse.json({ error: roleCheck.error }, { status: roleCheck.status });

@@ -38,7 +38,7 @@ test("every path that moves money INTO or OUT OF escrow for a merchant checks it
 
     const report = source("src/app/api/user/vault/report-usage/route.ts");
     /* After the API key is authenticated, so the pause isn't disclosed to anonymous callers. */
-    const auth = report.indexOf("apiKeyRecord.mode !== \"TEST\"");
+    const auth = report.indexOf("if (!auth.ok)");
     const check = report.indexOf("await areUsageVaultsEnabled({ cached: true })");
     assert.ok(auth > 0 && check > auth);
     assert.match(report, /code: "USAGE_VAULTS_PAUSED"/);

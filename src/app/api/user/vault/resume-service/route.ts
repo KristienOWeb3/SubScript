@@ -21,7 +21,7 @@ import { prisma } from "@/lib/prisma";
 import { withPgClient } from "@/lib/serverPg";
 import { insertPgDm, pushDmNotification } from "@/lib/dms/notifications";
 import { dispatchMerchantWebhook } from "@/lib/webhookDispatch";
-import { ARC_TESTNET_CHAIN_ID } from "@/lib/contracts/constants";
+import { deploymentVaultScope } from "@/lib/vault/environment";
 
 /* Platform-fixed standard commitment (2 USDC in micro-USDC), mirroring the vault contract. */
 const STANDARD_COMMIT_MICROS = BigInt(2_000_000);
@@ -45,14 +45,16 @@ async function handlePOST(request: Request) {
 
         const user = wallet.toLowerCase();
         const merchant = merchantAddress.toLowerCase();
+        /* Same scope cancel-service pauses in. Pinning TEST here left mainnet pauses unresumable. */
+        const scope = deploymentVaultScope();
 
         const vault = await prisma.meteredVault.findUnique({
             where: {
                 userAddress_merchantAddress_environment_settlementChainId: {
                     userAddress: user,
                     merchantAddress: merchant,
-                    environment: "TEST",
-                    settlementChainId: BigInt(ARC_TESTNET_CHAIN_ID),
+                    environment: scope.environment,
+                    settlementChainId: BigInt(scope.settlementChainId),
                 },
             },
             select: { id: true, active: true, balanceUsdc: true, cancelRequestedAt: true },
