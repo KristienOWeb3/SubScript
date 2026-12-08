@@ -96,7 +96,7 @@ export const ARC_TESTNET = {
   },
   rpcUrls: {
     default: {
-      http: ["https://rpc.testnet.arc.network"],
+      http: ["https://rpc.testnet.arc.io"],
     },
   },
   blockExplorers: {
@@ -119,7 +119,7 @@ export const ARC_MAINNET = {
   },
   rpcUrls: {
     default: {
-      http: ["https://rpc.mainnet.arc.io", "https://rpc.mainnet.arc.network"],
+      http: ["https://rpc.mainnet.arc.io", "https://rpc.blockdaemon.mainnet.arc.io"],
     },
   },
   blockExplorers: {
