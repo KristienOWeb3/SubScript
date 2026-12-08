@@ -75,7 +75,8 @@ export async function GET(request: Request, { params }: RouteContext) {
 
         if (fetchError) {
             console.error("Error retrieving payment link:", fetchError.message);
-            return NextResponse.json({ error: fetchError.message }, { status: 500 });
+            /* Public route: log the database error, never return it. */
+            return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         if (!link) {
@@ -173,7 +174,7 @@ export async function GET(request: Request, { params }: RouteContext) {
 
     } catch (error: any) {
         console.error("Payment link GET error:", error);
-        return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 

@@ -69,6 +69,10 @@ export async function getIntentStatus(
     origin: string,
     options?: { viewerMerchantAddress?: string | null },
 ) {
+    /* Intent ids are payment_links UUIDs. Anything else can't exist, and handing it to Postgres
+       throws (P2007) and turned a lookup of a sample id like "clx_intent_123" into a 500. */
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(intentId)) return null;
+
     const link = await prisma.paymentLink.findUnique({
         where: { id: intentId },
         include: {

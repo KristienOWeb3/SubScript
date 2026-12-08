@@ -93,6 +93,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
         }, { status: 200 });
     } catch (error: any) {
         console.error("Public plan lookup failed:", error);
-        return NextResponse.json({ error: error.message || "Failed to load plan" }, { status: 500 });
+        /* Public route: log the error, never return it. */
+        return NextResponse.json({ error: "Failed to load plan" }, { status: 500 });
     }
 }
