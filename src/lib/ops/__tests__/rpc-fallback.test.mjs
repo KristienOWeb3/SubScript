@@ -5,8 +5,8 @@ import vm from "node:vm";
 import ts from "typescript";
 
 const rpcSource = readFileSync(new URL("../../payments/rpc.ts", import.meta.url), "utf8");
-const primary = "https://rpc.testnet.arc.network";
-const secondary = "https://rpc.blockdaemon.testnet.arc.network";
+const primary = "https://rpc.testnet.arc.io";
+const secondary = "https://rpc.blockdaemon.testnet.arc.io";
 
 /* `probe` stands in for the endpoint liveness check. That used to be getNetwork(), but the module
    now pins the network onto every provider — eth_chainId is the most throttled method on Arc and
@@ -137,7 +137,7 @@ test("the official Arc endpoint remains first and Blockdaemon is a distinct defa
 
         assert.equal(selected.rpcEndpoint, primary);
         assert.deepEqual(calls, [primary]);
-        assert.match(rpcSource, /https:\/\/rpc\.blockdaemon\.testnet\.arc\.network/);
+        assert.match(rpcSource, /https:\/\/rpc\.blockdaemon\.testnet\.arc\.io/);
         assert.match(rpcSource, /Number\(code\) === -32011/);
     });
 });

@@ -12,7 +12,7 @@ const path = require("path");
 async function main() {
   const privateKey = process.env.PRIVATE_KEY;
   const isMainnet = process.env.NEXT_PUBLIC_ENVIRONMENT === "mainnet";
-  const rpcUrl = process.env.RPC_URL || process.env.ARC_RPC_PRIMARY || (isMainnet ? null : "https://rpc.testnet.arc.network");
+  const rpcUrl = process.env.RPC_URL || process.env.ARC_RPC_PRIMARY || (isMainnet ? null : "https://rpc.testnet.arc.io");
   if (!rpcUrl) {
     console.error("Error: mainnet mode requires RPC_URL or ARC_RPC_PRIMARY. Refusing to deploy against the testnet RPC.");
     process.exit(2);

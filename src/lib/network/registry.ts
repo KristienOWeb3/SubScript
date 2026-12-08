@@ -63,7 +63,7 @@ export function resolveArcRpcUrl(): string {
 export function resolveArcWsUrl(): string | null {
     const configured = process.env.WS_RPC_URL?.trim();
     if (configured) return configured;
-    return isProd ? null : "wss://ws.testnet.arc.network";
+    return isProd ? null : "wss://rpc.testnet.arc.io";
 }
 
 /** Test-mode resources stay pinned to Arc testnet regardless of the active network. */

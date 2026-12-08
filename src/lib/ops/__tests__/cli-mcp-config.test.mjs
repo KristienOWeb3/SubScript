@@ -26,7 +26,7 @@ const MAINNET_MOCK_ENV = {
   NEXT_PUBLIC_ARC_MEMO_CONTRACT_ADDRESS: "0x" + "88".repeat(20),
   NEXT_PUBLIC_ARC_MESSAGE_TRANSMITTER_ADDRESS: "0x" + "99".repeat(20),
   NEXT_PUBLIC_USDC_ADDRESS: "0x" + "66".repeat(20),
-  NEXT_PUBLIC_ARC_RPC_PRIMARY: "https://rpc.mainnet.arc.network",
+  NEXT_PUBLIC_ARC_RPC_PRIMARY: "https://rpc.blockdaemon.mainnet.arc.io",
   TREASURY_ADDRESS: "0x" + "77".repeat(20),
   CIRCLE_ARC_BLOCKCHAIN: "ARC",
 };
@@ -76,7 +76,7 @@ test("Server config route returns Arc Testnet configuration when environment is 
   assert.equal(config.network, "Arc Testnet");
   assert.equal(config.networkName, "Arc Testnet");
   assert.equal(config.environment, "testnet");
-  assert.equal(config.rpcUrl, "https://rpc.testnet.arc.network");
+  assert.equal(config.rpcUrl, "https://rpc.testnet.arc.io");
   assert.equal(config.explorerUrl, "https://testnet.arcscan.app");
   assert.equal(config.routerAddress, "0x6946B7746c2968B195BD15319D25F67E587CAe3C");
   // Standard contract must match constants.ts (0x59Df2224...), not the stale 0x6C57...
@@ -102,7 +102,7 @@ test("Server config route returns Arc Mainnet configuration when environment is 
   assert.equal(config.network, "Arc Mainnet");
   assert.equal(config.networkName, "Arc Mainnet");
   assert.equal(config.environment, "mainnet");
-  assert.equal(config.rpcUrl, "https://rpc.mainnet.arc.network");
+  assert.equal(config.rpcUrl, "https://rpc.blockdaemon.mainnet.arc.io");
   assert.equal(config.explorerUrl, "https://explorer.arc.io");
   assert.equal(config.routerAddress, "0x" + "11".repeat(20));
   assert.equal(config.standardAddress, "0x" + "22".repeat(20));
@@ -139,7 +139,7 @@ test("Generated SubScriptProvider and config templates read network properties d
     tier: 1,
     chainId: 5042,
     networkName: "Arc Mainnet",
-    rpcUrl: "https://rpc.mainnet.arc.network",
+    rpcUrl: "https://rpc.blockdaemon.mainnet.arc.io",
     explorerUrl: "https://explorer.arc.io",
     nativeCurrencyDecimals: 18,
     routerAddress: "0x48188a5729f8B1260cF525aD04f79fE19749f4D4",
@@ -154,7 +154,7 @@ test("Generated SubScriptProvider and config templates read network properties d
 
   assert.match(mainnetConfig, /chainId:\s*5042/);
   assert.match(mainnetConfig, /networkName:\s*"Arc Mainnet"/);
-  assert.match(mainnetConfig, /rpcUrl:\s*"https:\/\/rpc\.mainnet\.arc\.network"/);
+  assert.match(mainnetConfig, /rpcUrl:\s*"https:\/\/rpc\.blockdaemon\.mainnet\.arc\.io"/);
   assert.match(mainnetConfig, /decimals:\s*18/);
 
   const provider = generateProviderTemplate({
@@ -173,6 +173,6 @@ test("Generated SubScriptProvider and config templates read network properties d
 
   // Assert no hardcoded testnet strings in provider
   assert.doesNotMatch(provider, /5042002/);
-  assert.doesNotMatch(provider, /rpc\.testnet\.arc\.network/);
+  assert.doesNotMatch(provider, /rpc\.testnet\.arc\.(?:network|io)/);
   assert.doesNotMatch(provider, /name:\s*"Arc Testnet"/);
 });
