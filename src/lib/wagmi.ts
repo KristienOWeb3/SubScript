@@ -26,7 +26,7 @@ const arcChainId = isArcMainnet
 const arcRpcUrl =
     process.env.NEXT_PUBLIC_ARC_RPC_PRIMARY ||
     process.env.NEXT_PUBLIC_ARC_RPC_URL ||
-    (isArcMainnet ? "https://rpc.mainnet.arc.io" : "https://rpc.testnet.arc.network");
+    (isArcMainnet ? "https://rpc.mainnet.arc.io" : "https://rpc.testnet.arc.io");
 
 /* The ACTIVE Arc chain (mainnet or testnet) per NEXT_PUBLIC_ENVIRONMENT above. */
 export const activeArcChain = defineChain({

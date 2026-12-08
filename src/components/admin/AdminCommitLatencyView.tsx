@@ -567,7 +567,7 @@ export function AdminCommitLatencyView() {
                       <td className="py-2.5 px-3 font-mono text-[11px]">
                         {c.txHash ? (
                           <a
-                            href={`https://explorer.arc.network/tx/${c.txHash}`}
+                            href={`https://explorer.arc.io/tx/${c.txHash}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-1 text-[#2775ca] hover:underline"

@@ -5,7 +5,7 @@ import { resolveArcRpcUrl } from "@/lib/network/registry";
 const IS_ARC_MAINNET = process.env.NEXT_PUBLIC_ENVIRONMENT === "mainnet";
 const ARC_TESTNET_PUBLIC_FALLBACKS = IS_ARC_MAINNET
     ? []
-    : ["https://rpc.blockdaemon.testnet.arc.network"];
+    : ["https://rpc.blockdaemon.testnet.arc.io"];
 
 /* Arc chain id for the deployment. Pinned onto every provider below so ethers never spends an
    eth_chainId discovering a chain we already know.
