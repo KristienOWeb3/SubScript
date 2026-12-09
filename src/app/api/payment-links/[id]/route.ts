@@ -270,7 +270,8 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
         if (updateError) {
             console.error("Error updating payment link:", updateError.message);
-            return NextResponse.json({ error: updateError.message }, { status: 500 });
+            /* Log the database error, never return it: it carries schema and constraint details. */
+            return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         const { receiver_private_key: _receiverKey, ...safeUpdatedLink } = updatedLink;
@@ -278,7 +279,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
     } catch (error: any) {
         console.error("Payment link PATCH error:", error);
-        return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -329,13 +330,13 @@ export async function DELETE(request: Request, { params }: RouteContext) {
 
         if (deleteError) {
             console.error("Error deleting payment link:", deleteError.message);
-            return NextResponse.json({ error: deleteError.message }, { status: 500 });
+            return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         return NextResponse.json({ success: true, message: "Payment link archived successfully" }, { status: 200 });
 
     } catch (error: any) {
         console.error("Payment link DELETE error:", error);
-        return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
