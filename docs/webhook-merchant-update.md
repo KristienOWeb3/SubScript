@@ -189,18 +189,22 @@ Signature verification is unchanged: `x-subscript-signature: t=<unix>,v1=<hex>`,
 
 ## 7. Do not build handlers for these yet
 
-These names appear in the catalog and the endpoint picker, and **nothing emits them today**. A
-handler will never fire. They are named so the names cannot be reused, not because they are ready.
+**Nothing emits these names today**, so a handler for them will never fire. Since catalog 1.3.0
+(December 9, 2026) they're reserved: they no longer appear in the public event catalog or the OpenAPI
+spec, and saving an endpoint that subscribes to one of them by name is rejected with a message
+saying it isn't emitted yet. They stay reserved so the names can't be reused for something else.
 
 ```
 checkout.canceled          subscription.expired            vault.disputed
 checkout.expired           subscription.recovered          vault.dispute_resolved
-payment.expired            subscription.trial_converted    vault.pause_requested
-payout.pending             subscription.winback_offered    vault.resumed
-payout.confirmed           payroll.authorized              vault.settlement_pending
-payout.failed              payroll.execution_started
-promotion.redeemed         payroll.paused
+payment.expired            subscription.trial_converted    vault.settlement_pending
+payout.pending             subscription.winback_offered    payroll.authorized
+payout.confirmed           promotion.redeemed              payroll.execution_started
+payout.failed                                              payroll.paused
 ```
+
+Because the promotion and payout categories have no events left, `promotion.*` and `payout.*` are
+no longer accepted as filters either.
 
 Events that **do** fire today:
 
@@ -208,8 +212,8 @@ Events that **do** fire today:
 - **Checkout:** `checkout.created`, `checkout.completed`
 - **Subscriptions:** `activated`, `updated`, `renewed`, `payment_failed`, `cancel_scheduled`,
   `canceled`, `reactivated`, `renewal_upcoming`, `trial_ending`, `allowance_low`
-- **Vaults:** `activated`, `topped_up`, `usage_recorded`, `threshold_reached`, `paused`, `settled`,
-  `reclaimed`, `service_canceled`
+- **Vaults:** `activated`, `topped_up`, `usage_recorded`, `threshold_reached`, `withdrawn`,
+  `pause_requested`, `paused`, `resumed`, `settled`, `reclaimed`, `service_canceled`
 - **Payroll:** `authorization_required`, `execution_succeeded`, `execution_failed`
 
 Two events worth knowing about, distinct from a failed charge:

@@ -195,6 +195,14 @@ const comingSoonMerchantSettings = new Set([
     "securityMultiSigEnabled",
 ]);
 
+const WEBHOOK_TEST_EVENTS = [
+    ["payment.succeeded", "Send payment.succeeded"],
+    ["checkout.created", "Send checkout.created"],
+    ["subscription.activated", "Send subscription.activated"],
+    ["subscription.renewed", "Send subscription.renewed"],
+    ["subscription.canceled", "Send subscription.canceled"],
+] as const;
+
 export default function DashboardPage() {
     const router = useRouter();
     const [isMounted, setIsMounted] = useState(false);
@@ -2078,7 +2086,10 @@ export default function DashboardPage() {
         }
     };
 
-    const handleSendWebhookTest = async (eventType: "test" | "payment.succeeded" | "subscription.created") => {
+    /* Must stay a subset of SUPPORTED_TEST_EVENTS in src/app/api/webhooks/test/route.ts. The buttons
+       used to send "test" and "subscription.created", which that route rejects, so two of the three
+       health checks failed with a 400 every time. */
+    const handleSendWebhookTest = async (eventType: (typeof WEBHOOK_TEST_EVENTS)[number][0]) => {
         setIsTestingWebhook(eventType);
         setReplayStatus(`Sending ${eventType} test event...`);
         try {
@@ -5413,11 +5424,7 @@ Please complete the following implementation tasks:
                                 </p>
                             </div>
                             <div className="flex flex-wrap gap-2.5">
-                                {([
-                                    ["test", "Send test webhook"],
-                                    ["payment.succeeded", "Send test payment.succeeded"],
-                                    ["subscription.created", "Send test subscription.created"],
-                                ] as const).map(([eventType, label]) => (
+                                {WEBHOOK_TEST_EVENTS.map(([eventType, label]) => (
                                     <button
                                         key={eventType}
                                         type="button"

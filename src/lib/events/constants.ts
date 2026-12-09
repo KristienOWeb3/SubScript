@@ -27,8 +27,15 @@ export const API_VERSION = "2026-07-01";
  *         vault.withdrawn; the three pause names carry the self-halt lifecycle. Minor, because
  *         the envelope is unchanged and no type was removed, but note that an endpoint subscribed
  *         to vault.paused for withdrawals must move to vault.withdrawn.
+ *
+ * 1.3.0 — Moved 17 types that nothing emits from the public catalog into RESERVED_EVENT_TYPES
+ *         (see the list in types.ts). Minor, for the same reason as payment.refunded in 1.1.0:
+ *         the envelope is unchanged and no integrator could ever have received these. No live
+ *         or testnet endpoint subscribed to any of them by name when this shipped. The promotion
+ *         and payout categories have no public types left, so `promotion.*` and `payout.*` are
+ *         no longer valid enabled_events wildcards.
  */
-export const EVENT_CATALOG_VERSION = "1.2.0";
+export const EVENT_CATALOG_VERSION = "1.3.0";
 
 /** Default chain ID for Arc testnet */
 export const ARC_TESTNET_CHAIN_ID = 5042002;

@@ -159,11 +159,20 @@ export default function SubscriptionsPage() {
           Lifecycle webhooks
         </h2>
         <Callout tone="teal">
-          Webhook events: <span className="font-mono">subscription.created</span>,{" "}
+          Webhook events: <span className="font-mono">subscription.activated</span>,{" "}
           <span className="font-mono">subscription.updated</span>,{" "}
           <span className="font-mono">subscription.renewed</span>,{" "}
-          <span className="font-mono">subscription.payment_failed</span>, and{" "}
-          <span className="font-mono">subscription.canceled</span>. The CLI can send signed local samples with{" "}
+          <span className="font-mono">subscription.payment_failed</span>,{" "}
+          <span className="font-mono">subscription.cancel_scheduled</span>,{" "}
+          <span className="font-mono">subscription.canceled</span>,{" "}
+          <span className="font-mono">subscription.reactivated</span>,{" "}
+          <span className="font-mono">subscription.renewal_upcoming</span>,{" "}
+          <span className="font-mono">subscription.allowance_low</span>, and{" "}
+          <span className="font-mono">subscription.trial_ending</span>. The{" "}
+          <Link href="/docs/webhooks#events" className="font-semibold text-[#2775CA] hover:underline">
+            full event list
+          </Link>{" "}
+          says when each one is sent. The CLI can send signed local samples with{" "}
           <span className="font-mono">
             npx @subscriptonarc/cli trigger subscription.renewed --url http://localhost:3000/api/webhooks/subscript
           </span>
@@ -179,6 +188,28 @@ export default function SubscriptionsPage() {
           </Link>{" "}
           covers this.
         </p>
+        <Callout tone="amber" title="checkout.created means nobody has paid yet">
+          <p>
+            Creating a checkout with <span className="font-mono">POST /api/v1/subscriptions</span> sends{" "}
+            <span className="font-mono">checkout.created</span> with <span className="font-mono">status: &quot;incomplete&quot;</span>.
+            Don&apos;t grant access on it. Use it to track open checkouts: <span className="font-mono">data.checkout_session_id</span>{" "}
+            is the checkout, <span className="font-mono">data.checkout_url</span> is where to send the customer, and{" "}
+            <span className="font-mono">data.external_reference</span> is your own reference.
+          </p>
+          <p className="mt-2">
+            Access starts with <span className="font-mono">subscription.activated</span> (older integrations know it as{" "}
+            <span className="font-mono">subscription.created</span>), which arrives with{" "}
+            <span className="font-mono">status: &quot;active&quot;</span> and a transaction hash once the customer authorizes
+            on-chain. An endpoint filtered to <span className="font-mono">subscription.*</span> won&apos;t get{" "}
+            <span className="font-mono">checkout.created</span>; add <span className="font-mono">checkout.*</span> if you want it.
+          </p>
+          <p className="mt-2">
+            Before December 9, 2026, new checkouts were announced as <span className="font-mono">subscription.activated</span>{" "}
+            with <span className="font-mono">status: &quot;incomplete&quot;</span>. If your handler grants access on{" "}
+            <span className="font-mono">subscription.activated</span>, check that <span className="font-mono">status</span> is{" "}
+            <span className="font-mono">active</span> first.
+          </p>
+        </Callout>
       </section>
 
       <section className="space-y-4">
