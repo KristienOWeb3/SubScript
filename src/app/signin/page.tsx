@@ -483,8 +483,11 @@ function SignInContent() {
     >
       <div className="space-y-3.5">
         {/* Quick Social & Web3 Auth Row */}
+        {/* Show the real buttons as soon as the flags say which options exist. They stay
+            disabled until the Cloudflare check passes; before, they were blank placeholders
+            with no hint, so "Continue with Google" looked missing. */}
         <MultiWalletAuthRow
-          loading={!isAuthReady}
+          loading={!platformFlagsLoaded}
           googleAvailable={googleAvailable}
           externalWalletEnabled={externalWalletEnabled}
           onGoogleSuccess={handleLoginSuccess}
@@ -508,6 +511,11 @@ function SignInContent() {
           connectingConnectorId={connectingConnectorId}
           disabled={otpLoading || captchaRequired}
         />
+        {platformFlagsLoaded && captchaRequired && (googleAvailable || externalWalletEnabled) && (
+          <p className="text-center text-[11px] text-black/50">
+            Tick the security check below to use Google or a wallet.
+          </p>
+        )}
 
         {(googleError || siweError) && (
           <div className="rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs text-red-800 flex items-start gap-2 mt-1.5" role="alert">

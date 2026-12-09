@@ -116,14 +116,19 @@ export default function PublicPayClient({
     const router = useRouter();
     const routedIntentRef = useRef<string | null>(null);
     const paymentControlsRef = useRef<HTMLDivElement | null>(null);
+    /* Ask Intl for the symbol instead of a hand-kept list: the old list fell back to "$" for every
+       currency it didn't name, so a South African payer saw "≈ $17.43 ZAR". An unknown code gets
+       no symbol at all, since the ISO code is always printed after the amount. */
     const getFiatSymbol = (currency: string) => {
-        switch (currency.toUpperCase()) {
-            case "EUR": return "€";
-            case "GBP": return "£";
-            case "JPY": return "¥";
-            case "NGN": return "₦";
-            case "INR": return "₹";
-            default: return "$";
+        const code = currency.toUpperCase();
+        if (code === "USD") return "$";
+        try {
+            const symbol = new Intl.NumberFormat("en", { style: "currency", currency: code, currencyDisplay: "narrowSymbol" })
+                .formatToParts(0)
+                .find((part) => part.type === "currency")?.value;
+            return symbol && symbol !== code ? symbol : "";
+        } catch {
+            return "";
         }
     };
     const fiatSymbol = getFiatSymbol(displayCurrency);
@@ -462,21 +467,36 @@ export default function PublicPayClient({
         }
     }, [clientIntentId, hasInitialSingleUseSettlement, id]);
 
-    const refreshSession = useCallback(async () => {
-        setIsSessionLoading(true);
+    const refreshSession = useCallback(async (options?: { silent?: boolean }) => {
+        const silent = options?.silent === true;
+        if (!silent) setIsSessionLoading(true);
         try {
             const response = await fetch("/api/auth/session", { cache: "no-store" });
             const data = await response.json().catch(() => ({ loggedIn: false }));
             setSessionInfo(data);
             return data;
         } catch {
-            setSessionInfo(null);
+            /* A failed background re-check keeps the session we already know about. */
+            if (!silent) setSessionInfo(null);
             return null;
         } finally {
-            setIsSessionLoading(false);
+            if (!silent) setIsSessionLoading(false);
         }
     }, []);
     useEffect(() => { void refreshSession(); }, [refreshSession]);
+    /* The signed-out hint tells payers to sign in and come back. Re-check the session when they
+       do, so a payer who signs in from another tab doesn't also have to reload this one. */
+    useEffect(() => {
+        const recheck = () => {
+            if (document.visibilityState === "visible") void refreshSession({ silent: true });
+        };
+        window.addEventListener("focus", recheck);
+        document.addEventListener("visibilitychange", recheck);
+        return () => {
+            window.removeEventListener("focus", recheck);
+            document.removeEventListener("visibilitychange", recheck);
+        };
+    }, [refreshSession]);
 
     /* Returning-payer email prompt: an external wallet that already has a SubScript account
        but no email on file must verify one at checkout via OTP — the payment verifier no
@@ -2318,7 +2338,9 @@ export default function PublicPayClient({
                                 {!embeddedPaySession && verificationError && (
                                     <p className="text-[10px] font-mono text-red-700 text-center leading-relaxed" role="alert">{verificationError}</p>
                                 )}
-                                {!embeddedPaySession && !cannotPayLink && (
+                                {/* Wait for the session check: until it answers, a signed-in payer
+                                    would be told to sign in. */}
+                                {!embeddedPaySession && !cannotPayLink && !isSessionLoading && (
                                     <p className="text-[10px] text-black/60 text-center leading-relaxed font-sans">
                                         {externalWalletEnabled ? "Have a SubScript account? " : "Browser-wallet payments are paused right now. "}
                                         <a href="/login" target="_blank" rel="noopener noreferrer" className="text-[#1f62ab] hover:underline font-bold">
