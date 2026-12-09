@@ -44,11 +44,14 @@ export async function dispatchDurableSubscriptionWebhook(
     event: string,
     data: Record<string, unknown>,
     transitionKey: string,
+    /* Override for lifecycle events whose resource is not the subscription itself, such as
+       checkout.created for an unpaid subscription checkout. */
+    resource?: { type: string; id: string },
 ): Promise<{ eventId: string; queued: number }> {
     const environment = resolveEnvironment(data);
     const eventType = event as EventType;
-    const resourceType = "subscription";
-    const resourceId = String(data.subscription_id || data.subscriptionId || "").replace(/^sub_/, "");
+    const resourceType = resource?.type ?? "subscription";
+    const resourceId = resource?.id ?? String(data.subscription_id || data.subscriptionId || "").replace(/^sub_/, "");
     const resourceVersion = Number(data.version || data.sequence || 1);
     const correlationId = String(data.correlation_id || data.correlationId || `corr_legacy_${crypto.randomUUID()}`);
     const causationId = data.causation_id ? String(data.causation_id) : undefined;

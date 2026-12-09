@@ -459,15 +459,28 @@ export async function POST(request: Request) {
             : { link: await prisma.paymentLink.create({ data: linkData }), published: null };
         const link = created.link;
 
-        await dispatchDurableSubscriptionWebhook(merchantAddress, "subscription.activated", subscriptionWebhookData({
-            subscriptionId: link.id,
-            status: "incomplete",
-            amountUsdcMicros: amountMicros,
-            subscriber: subscriberAddress,
-            merchantAddress,
-            externalReference: merchantAccountReference,
-            sourceCheckoutId: link.id,
-        }), `checkout-created:${link.id}`);
+        /* checkout.created, not subscription.activated: nothing has been paid yet. This route used
+           to send subscription.activated with status "incomplete", so an integrator that unlocked
+           access on that event without checking status gave it away before payment. The real
+           subscription.activated (status "active", with a tx hash) fires from the subscribe route
+           once the subscriber authorizes on-chain. */
+        const checkoutUrl = buildSubscribeUrl(link.id);
+        await dispatchDurableSubscriptionWebhook(merchantAddress, "checkout.created", {
+            ...subscriptionWebhookData({
+                subscriptionId: link.id,
+                status: "incomplete",
+                amountUsdcMicros: amountMicros,
+                subscriber: subscriberAddress,
+                merchantAddress,
+                externalReference: merchantAccountReference,
+                sourceCheckoutId: link.id,
+            }),
+            checkout_session_id: link.id,
+            checkoutSessionId: link.id,
+            checkout_url: checkoutUrl,
+            checkoutUrl,
+            mode: "subscription",
+        }, `checkout-created:${link.id}`, { type: "checkout_session", id: link.id });
 
         /* New checkout + plan creation is atomic. The idempotency branch above still repairs
            legacy/unpublished checkouts by retrying their unique source identity. */
