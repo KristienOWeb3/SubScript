@@ -1,7 +1,7 @@
 import CodeBlock from "../_components/CodeBlock";
 import { Callout, DocsHeader, DocsLead, DocsPager, PageFooter } from "../_components/primitives";
 import { docsMetadata, pagerFor } from "../_components/meta";
-import { webhookCode, webhookPayloadCode } from "../_content/samples";
+import { WEBHOOK_EVENTS, webhookCode, webhookPayloadCode } from "../_content/samples";
 
 export const metadata = docsMetadata("webhooks", {
   description:
@@ -92,6 +92,37 @@ export default function WebhooksPage() {
           compatibility.
         </Callout>
         <CodeBlock code={webhookPayloadCode} language="json" />
+      </section>
+
+      <section className="space-y-4">
+        <h2 id="events" className="scroll-mt-24 text-2xl font-bold tracking-tight text-[#111827]">
+          Events you can receive
+        </h2>
+        <p className="text-sm leading-relaxed text-black/65">
+          This is every event SubScript sends today. An endpoint with no filter gets all of them. To narrow it,
+          set <span className="font-mono">enabled_events</span> to exact names, a category wildcard such as{" "}
+          <span className="font-mono">subscription.*</span>, or <span className="font-mono">*</span>. A name
+          that isn&apos;t on this list is rejected when you save the endpoint, so a typo can&apos;t leave you
+          waiting for an event that never comes.
+        </p>
+        <div className="overflow-x-auto rounded-2xl border border-black/10 bg-white/60 shadow-sm">
+          <table className="w-full min-w-[620px] text-left text-xs">
+            <thead className="border-b border-black/10 bg-black/[0.03] text-[9px] uppercase tracking-widest text-black/45">
+              <tr>
+                <th className="px-4 py-3">Event</th>
+                <th className="px-4 py-3">When it&apos;s sent</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-black/[0.06] text-black/70">
+              {WEBHOOK_EVENTS.map(([name, when]) => (
+                <tr key={name}>
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-[#111827]">{name}</td>
+                  <td className="px-4 py-3">{when}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="space-y-4">
@@ -266,9 +297,12 @@ export default function WebhooksPage() {
             and <span className="font-mono">GET /api/webhooks/events</span> (with cursor pagination and{" "}
             <span className="font-mono">?type=</span> / <span className="font-mono">?environment=</span> filters),
             resend a selected event with <span className="font-mono">POST /api/webhooks/events/replay</span>, or
-            send a signed sample through <span className="font-mono">POST /api/webhooks/test</span>. Test event
-            types are <span className="font-mono">test</span>, <span className="font-mono">payment.succeeded</span>,
-            and <span className="font-mono">subscription.created</span>. The dashboard shows the exact endpoint,
+            send a signed sample through <span className="font-mono">POST /api/webhooks/test</span>. It can send{" "}
+            <span className="font-mono">payment.succeeded</span>, <span className="font-mono">checkout.created</span>,{" "}
+            <span className="font-mono">checkout.completed</span>, <span className="font-mono">subscription.activated</span>,{" "}
+            <span className="font-mono">subscription.renewed</span>,{" "}
+            <span className="font-mono">subscription.payment_failed</span>, and{" "}
+            <span className="font-mono">subscription.canceled</span>. The dashboard shows the exact endpoint,
             HTTP status, response body, and delivery time so a missing endpoint or failed response is visible
             immediately. Send <span className="font-mono">{`{ "latest": true }`}</span> to the replay endpoint for
             the one-click &quot;Resend latest&quot; flow.

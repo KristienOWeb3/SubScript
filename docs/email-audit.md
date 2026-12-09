@@ -110,8 +110,8 @@ Worth stating plainly, because this part is careful work:
 | Trigger | Status | Notes |
 | --- | --- | --- |
 | Payment received | 🟡 | Payment links only |
-| Payout confirmed | ❌ | `payout.confirmed` exists |
-| Payout failed | ❌ | `payout.failed` exists |
+| Payout confirmed | ❌ | `payout.confirmed` is reserved; nothing emits it |
+| Payout failed | ❌ | `payout.failed` is reserved; nothing emits it |
 | **Webhook endpoint failing repeatedly** | ❌ | Merchants silently stop fulfilling orders. Critical for a payments API |
 | API key created, revoked, or unused | ❌ | |
 | Daily or weekly settlement digest | ❌ | |

@@ -298,6 +298,41 @@ export async function POST(req) {
   return Response.json({ received: true });
 }`;
 
+/* Every event SubScript sends, in the order the webhooks page lists them. This must match
+   PUBLIC_EVENT_TYPES in src/lib/events/types.ts exactly: the event-catalog test fails if an event
+   is added, reserved or renamed without updating this list. */
+export const WEBHOOK_EVENTS: ReadonlyArray<readonly [string, string]> = [
+  ["payment.pending", "A one-time payment intent was created. Nobody has paid yet."],
+  ["payment.succeeded", "A one-time payment settled on-chain. Fulfil the order here."],
+  ["payment.failed", "A one-time payment couldn't be verified on-chain."],
+  ["checkout.created", "A subscription checkout was created with POST /api/v1/subscriptions. Status is incomplete; don't grant access."],
+  ["checkout.completed", "A checkout was paid and the payment confirmed on-chain."],
+  ["subscription.activated", "The customer authorized the subscription on-chain. Status is active; grant access here."],
+  ["subscription.updated", "The plan changed: an upgrade, a downgrade, or a move to a new contract."],
+  ["subscription.renewed", "A billing cycle was charged and settled on-chain."],
+  ["subscription.payment_failed", "A renewal charge failed. The subscription is past due while retries run."],
+  ["subscription.cancel_scheduled", "The subscriber canceled. Access lasts until the end of the paid period."],
+  ["subscription.canceled", "The subscription ended. Revoke access."],
+  ["subscription.renewal_upcoming", "A renewal charge is coming up soon. Sent ahead of the charge, not after a failure."],
+  ["subscription.allowance_low", "The subscriber's spending authorization covers only a few more cycles. Adding USDC won't fix it; re-authorizing will."],
+  ["subscription.trial_ending", "A trial ends soon and the first paid charge follows."],
+  ["subscription.reactivated", "The subscriber resumed a canceled subscription."],
+  ["vault.activated", "A usage vault commit was confirmed on-chain."],
+  ["vault.topped_up", "A usage vault was topped up automatically."],
+  ["vault.usage_recorded", "Usage was recorded against a usage vault."],
+  ["vault.threshold_reached", "Accrued usage crossed an alert level of the vault balance."],
+  ["vault.withdrawn", "The subscriber withdrew escrow from a usage vault."],
+  ["vault.pause_requested", "The account holder halted their account. Draws continue until the window they authorized closes, so stop granting new usage now."],
+  ["vault.paused", "Draws against the usage vault have stopped."],
+  ["vault.resumed", "A halt was lifted and draws can continue."],
+  ["vault.settled", "The end-of-cycle usage draw settled on-chain."],
+  ["vault.reclaimed", "The subscriber took back escrow that wasn't settled within the grace period."],
+  ["vault.service_canceled", "The subscriber canceled the metered service. Usage stops accruing."],
+  ["payroll.authorization_required", "A payroll run needs the employer's authorization."],
+  ["payroll.execution_succeeded", "A payroll run paid out."],
+  ["payroll.execution_failed", "A payroll run failed."],
+];
+
 export const webhookPayloadCode = `{
   "id": "evt_payment_abc123",
   "type": "payment.succeeded",
@@ -337,7 +372,7 @@ Goal:
 - Redirect the user to the returned checkoutUrl.
 - Add a webhook route that reads the raw body, verifies the timestamped x-subscript-signature, and atomically claims event.id.
 - For one-time payments, fulfill only after payment.succeeded.
-- For recurring access, process subscription.created/updated/renewed/payment_failed/canceled.
+- For recurring access, process subscription.activated/updated/renewed/payment_failed/canceled.
 
 Use:
 - Amount: 15 USDC

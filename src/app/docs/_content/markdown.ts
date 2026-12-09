@@ -15,6 +15,7 @@ import {
   intentStatusResponseCode,
   vibePrompt,
   viemMemoCode,
+  WEBHOOK_EVENTS,
   webhookCode,
   webhookPayloadCode,
 } from "./samples";
@@ -514,14 +515,33 @@ ${fence("javascript", subscriptionReconcileCode)}
 
 ## Lifecycle webhooks
 
-\`subscription.created\`, \`subscription.updated\`, \`subscription.renewed\`,
-\`subscription.payment_failed\`, \`subscription.canceled\`.
+\`subscription.activated\`, \`subscription.updated\`, \`subscription.renewed\`,
+\`subscription.payment_failed\`, \`subscription.cancel_scheduled\`, \`subscription.canceled\`,
+\`subscription.reactivated\`, \`subscription.renewal_upcoming\`, \`subscription.allowance_low\` and
+\`subscription.trial_ending\`. The full list, with when each one is sent, is in Webhooks under
+"Events you can receive".
 
 The CLI sends signed local samples:
 \`npx @subscriptonarc/cli trigger subscription.renewed --url http://localhost:3000/api/webhooks/subscript\`
 
 Design \`subscription.renewed\` carefully: it arrives every period, so extending an access window on
 each renewal must be idempotent per event id, or one retried delivery grants a free extra period.
+
+### checkout.created means nobody has paid yet
+
+Creating a checkout with \`POST /api/v1/subscriptions\` sends \`checkout.created\` with
+\`status: "incomplete"\`. Don't grant access on it. Use it to track open checkouts:
+\`data.checkout_session_id\` is the checkout, \`data.checkout_url\` is where to send the customer, and
+\`data.external_reference\` is your own reference.
+
+Access starts with \`subscription.activated\` (older integrations know it as \`subscription.created\`),
+which arrives with \`status: "active"\` and a transaction hash once the customer authorizes on-chain.
+An endpoint filtered to \`subscription.*\` won't get \`checkout.created\`; add \`checkout.*\` if you
+want it.
+
+Before December 9, 2026, new checkouts were announced as \`subscription.activated\` with
+\`status: "incomplete"\`. If your handler grants access on \`subscription.activated\`, check that
+\`status\` is \`active\` first.
 
 ### Cancellation is two events, not one
 
@@ -677,6 +697,17 @@ alias exists only for compatibility.
 
 ${fence("json", webhookPayloadCode)}
 
+## Events you can receive
+
+This is every event SubScript sends today. An endpoint with no filter gets all of them. To narrow it,
+set \`enabled_events\` to exact names, a category wildcard such as \`subscription.*\`, or \`*\`. A name
+that isn't on this list is rejected when you save the endpoint, so a typo can't leave you waiting for
+an event that never comes.
+
+| Event | When it's sent |
+| --- | --- |
+${WEBHOOK_EVENTS.map(([name, when]) => `| \`${name}\` | ${when} |`).join("\n")}
+
 ## Sponsored payments — credit the beneficiary, not the payer
 
 A user with zero balance can request plan sponsorship via
@@ -714,7 +745,9 @@ expires.
 **Delivery health APIs.** Signed-in Tier 1 merchants can inspect \`GET /api/webhooks/endpoints\` and
 \`GET /api/webhooks/events\` (cursor pagination, \`?type=\` / \`?environment=\` filters), resend with
 \`POST /api/webhooks/events/replay\`, or send a signed sample through \`POST /api/webhooks/test\`.
-Test event types are \`test\`, \`payment.succeeded\`, and \`subscription.created\`. Send
+It can send \`payment.succeeded\`, \`checkout.created\`, \`checkout.completed\`,
+\`subscription.activated\`, \`subscription.renewed\`, \`subscription.payment_failed\`, and
+\`subscription.canceled\`. Send
 \`{ "latest": true }\` to the replay endpoint for one-click "Resend latest".
 `,
 

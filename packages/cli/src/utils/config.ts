@@ -2,7 +2,7 @@ import path from "node:path";
 import { existsSync } from "node:fs";
 import { Framework } from "./framework.js";
 
-export const CLI_VERSION = "1.4.0";
+export const CLI_VERSION = "1.5.0";
 export const TEMPLATE_VERSION = "1.4.0";
 
 export interface PathMap {

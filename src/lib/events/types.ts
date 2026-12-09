@@ -15,15 +15,12 @@ export const PAYMENT_EVENT_TYPES = [
     "payment.pending",
     "payment.succeeded",
     "payment.failed",
-    "payment.expired",
 ] as const;
 
 /* ----------------------------- Checkout sessions --------------------------- */
 export const CHECKOUT_EVENT_TYPES = [
     "checkout.created",
     "checkout.completed",
-    "checkout.expired",
-    "checkout.canceled",
 ] as const;
 
 /* ----------------------------- Subscriptions ------------------------------- */
@@ -32,30 +29,22 @@ export const SUBSCRIPTION_EVENT_TYPES = [
     "subscription.updated",
     "subscription.renewed",
     "subscription.payment_failed",
-    "subscription.recovered",
     "subscription.cancel_scheduled",
     "subscription.canceled",
-    "subscription.expired",
     /* Advance notice, ahead of the charge rather than after a failure. */
     "subscription.renewal_upcoming",
     /* The spending authorization is running out of cycles. Distinct from a funding
        problem: adding USDC does not fix it, re-authorizing does. */
     "subscription.allowance_low",
-    /* Trial lifecycle. trial_ending precedes the first real charge; trial_converted is
-       the conversion itself, which merchants meter separately from a renewal. */
+    /* Trial lifecycle: trial_ending precedes the first real charge. */
     "subscription.trial_ending",
-    "subscription.trial_converted",
     /* A previously churned subscriber (voluntary or involuntary) is billing again. */
     "subscription.reactivated",
-    /* A retention offer was presented to a churning subscriber. Emitted when the offer is
-       surfaced, not when it converts — merchants need the denominator to measure the rate. */
-    "subscription.winback_offered",
 ] as const;
 
 /* ----------------------------- Promotions ---------------------------------- */
-export const PROMOTION_EVENT_TYPES = [
-    "promotion.redeemed",
-] as const;
+/* Empty on purpose: promotion.redeemed is reserved until a producer emits it. */
+export const PROMOTION_EVENT_TYPES = [] as const;
 
 /* ----------------------------- Metered vaults ------------------------------ */
 /* `vault.paused` used to carry two unrelated meanings: the escrow was drained by a withdrawal,
@@ -80,25 +69,16 @@ export const VAULT_EVENT_TYPES = [
     "vault.pause_requested",
     "vault.paused",
     "vault.resumed",
-    "vault.settlement_pending",
     "vault.settled",
-    "vault.disputed",
-    "vault.dispute_resolved",
     "vault.reclaimed",
     "vault.service_canceled",
 ] as const;
 
 /* ----------------------------- Payouts / payroll --------------------------- */
 export const PAYOUT_EVENT_TYPES = [
-    "payout.pending",
-    "payout.confirmed",
-    "payout.failed",
     "payroll.authorization_required",
-    "payroll.authorized",
-    "payroll.execution_started",
     "payroll.execution_succeeded",
     "payroll.execution_failed",
-    "payroll.paused",
 ] as const;
 
 /* ----------------------------- Exhaustive catalog -------------------------- */
@@ -134,15 +114,41 @@ export const PUBLIC_EVENT_TYPES = [
  * - subscription.trial_started / trial_extended — need off-chain trial entitlements.
  * - subscription.downgrade_scheduled — needs scheduled-downgrade composition.
  * - subscription.quantity_updated / addon_added / addon_removed — need multi-sub-per-merchant.
+ *
+ * Moved here in catalog 1.3.0 (2026-12-09): an audit of every producer found nothing that emits
+ * payment.expired, checkout.expired, checkout.canceled, subscription.recovered,
+ * subscription.expired, subscription.trial_converted, subscription.winback_offered,
+ * promotion.redeemed, vault.settlement_pending, vault.disputed, vault.dispute_resolved,
+ * payout.pending, payout.confirmed, payout.failed, payroll.authorized,
+ * payroll.execution_started or payroll.paused. The payroll runner emits only
+ * authorization_required, execution_succeeded and execution_failed. The guard test in
+ * src/lib/ops/__tests__/event-catalog-producers.test.mjs keeps the public list honest.
  */
 export const RESERVED_EVENT_TYPES = [
     "payment.refunded",
+    "payment.expired",
+    "checkout.expired",
+    "checkout.canceled",
+    "subscription.recovered",
+    "subscription.expired",
     "subscription.trial_started",
     "subscription.trial_extended",
+    "subscription.trial_converted",
+    "subscription.winback_offered",
     "subscription.downgrade_scheduled",
     "subscription.quantity_updated",
     "subscription.addon_added",
     "subscription.addon_removed",
+    "promotion.redeemed",
+    "vault.settlement_pending",
+    "vault.disputed",
+    "vault.dispute_resolved",
+    "payout.pending",
+    "payout.confirmed",
+    "payout.failed",
+    "payroll.authorized",
+    "payroll.execution_started",
+    "payroll.paused",
 ] as const;
 
 /**

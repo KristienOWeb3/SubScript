@@ -99,8 +99,10 @@ npx @subscriptonarc/cli init --offline --yes --json
    browser to `checkoutUrl`.
 3. SubScript sends signed webhooks for the selected billing model. A one-time intent settles with
    `type: "payment.succeeded"` (`event: "payment.success"` is a deprecated back-compat alias).
-   A recurring checkout starts with `type: "subscription.created"` and subsequent cycles use
-   `subscription.renewed`; also handle `subscription.payment_failed` and `subscription.canceled`.
+   A recurring checkout starts with `type: "checkout.created"` (status `incomplete`, nobody has
+   paid, so don't grant access). Access starts with `subscription.activated` (older integrations
+   know it as `subscription.created`), and later cycles use `subscription.renewed`. Also handle
+   `subscription.payment_failed`, `subscription.cancel_scheduled` and `subscription.canceled`.
 4. Your webhook route verifies the signature against the raw body, enforces idempotency, and unlocks
    the entitlement.
 

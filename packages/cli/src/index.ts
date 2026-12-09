@@ -427,8 +427,9 @@ Options:
   --no-telemetry        Disable anonymous usage telemetry.
 
 Events for 'trigger':
-  payment.succeeded  subscription.created  subscription.renewed
-  subscription.payment_failed  subscription.canceled
+  payment.succeeded  checkout.created  subscription.activated  subscription.renewed
+  subscription.payment_failed  subscription.cancel_scheduled  subscription.canceled
+  (subscription.created still works and sends subscription.activated)
 
 Exit codes:
   0  success            1  failure (error printed to stderr, fix on the next line)
