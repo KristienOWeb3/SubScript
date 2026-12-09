@@ -3,7 +3,7 @@ import crypto from "crypto";
 import { sanitizeInput } from "@/utils/security";
 import { recordMerchantEvent } from "@/lib/events/recordMerchantEvent";
 import { checkMerchantTier1 } from "@/lib/v1/merchantAuth";
-import type { EventType } from "@/lib/events/types";
+import { isPublicEventType, resolveEventType } from "@/lib/events/types";
 
 export async function POST(request: Request) {
     try {
@@ -42,6 +42,17 @@ export async function POST(request: Request) {
             );
         }
 
+        /* Legacy names (subscription.created, subscription.cancelled, ...) are translated to the
+           canonical type merchants receive. A name nothing may emit used to reach
+           recordMerchantEvent, throw there, and come back as an opaque 500. */
+        const eventType = resolveEventType(event);
+        if (!eventType || !isPublicEventType(eventType)) {
+            return NextResponse.json(
+                { error: `Event type '${event}' can't be dispatched. Use a public event type from src/lib/events/types.ts.` },
+                { status: 400 }
+            );
+        }
+
         const normalizedWallet = walletAddress.toLowerCase();
 
         const isTier1 = await checkMerchantTier1(normalizedWallet);
@@ -52,7 +63,7 @@ export async function POST(request: Request) {
 
         /* Record the event and fan out to endpoints asynchronously.
            No network I/O happens in this request path (Finding 80). */
-        const resourceType = String(data.resource_type || event.split(".")[0] || "unknown");
+        const resourceType = String(data.resource_type || eventType.split(".")[0] || "unknown");
         const resourceId = String(data.resource_id || data.id || "");
         const resourceVersion = Number(data.resource_version || data.version || 1);
 
@@ -60,14 +71,14 @@ export async function POST(request: Request) {
         const result = await recordMerchantEvent({
             merchantAddress: normalizedWallet,
             environment: dispatchEnvironment as "TEST" | "LIVE",
-            eventType: event as EventType,
+            eventType,
             resourceType,
             resourceId,
             resourceVersion,
             data: data as Record<string, unknown>,
             correlationId: data.correlation_id || crypto.randomUUID(),
             causationId: data.causation_id,
-            transitionKey: `dispatch_${normalizedWallet}_${event}_${Date.now()}`,
+            transitionKey: `dispatch_${normalizedWallet}_${eventType}_${Date.now()}`,
         });
 
         return NextResponse.json({

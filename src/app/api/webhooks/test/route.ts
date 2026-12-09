@@ -65,16 +65,26 @@ function testData(eventType: EventType, walletAddress: string): Record<string, u
                 failure_reason: "insufficient_funds",
                 merchant_address: walletAddress,
             };
+        /* Same shape as the real events: checkout.created from POST /api/v1/subscriptions is an
+           unpaid offer with status "incomplete"; checkout.completed from the payment-link worker
+           carries payment_status "paid" and the settlement hash. */
         case "checkout.created":
             return {
-                checkout_session_id: `cs_test_${suffix}`,
-                status: "open",
+                subscription_id: `sub_test_${suffix}`,
+                checkout_session_id: `sub_test_${suffix}`,
+                checkout_url: `https://www.subscriptonarc.com/subscribe/test_${suffix}`,
+                status: "incomplete",
+                mode: "subscription",
+                amount_usdc_micros: "1000000",
+                currency: "USDC",
                 merchant_address: walletAddress,
+                external_reference: "webhook-health-check",
             };
         case "checkout.completed":
             return {
                 checkout_session_id: `cs_test_${suffix}`,
-                status: "complete",
+                payment_status: "paid",
+                tx_hash: `0x${"0".repeat(64)}`,
                 merchant_address: walletAddress,
                 amount_usdc_micros: "1000000",
             };

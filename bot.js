@@ -90,7 +90,7 @@ async function startKeeper() {
 
   protocol.on("SubscriptionCreated", async (subId, subscriber, merchant, amount, period, event) => {
     console.log(`🔔 Event captured: SubscriptionCreated (#${subId})`);
-    await triggerWebhook(merchant, "subscription.created", {
+    await triggerWebhook(merchant, "subscription.activated", {
       subscriptionId: `sub_${subId}`,
       subscriber,
       merchant,
@@ -102,7 +102,7 @@ async function startKeeper() {
 
   protocol.on("PaymentExecuted", async (subId, subscriber, merchant, amount, sequenceId, timestamp, event) => {
     console.log(`🔔 Event captured: PaymentExecuted (#${subId}, sequence ${sequenceId})`);
-    await triggerWebhook(merchant, "subscription.payment.succeeded", {
+    await triggerWebhook(merchant, "subscription.renewed", {
       subscriptionId: `sub_${subId}`,
       sequenceId: Number(sequenceId),
       subscriber,
@@ -118,7 +118,7 @@ async function startKeeper() {
     try {
       const sub = await protocol.subscriptions(subId);
       const merchant = sub[1];
-      await triggerWebhook(merchant, "subscription.cancelled", {
+      await triggerWebhook(merchant, "subscription.canceled", {
         subscriptionId: `sub_${subId}`,
         cancelledBy,
         merchant,
@@ -134,7 +134,7 @@ async function startKeeper() {
     try {
       const sub = await protocol.subscriptions(subId);
       const merchant = sub[1];
-      await triggerWebhook(merchant, "subscription.modified", {
+      await triggerWebhook(merchant, "subscription.updated", {
         subscriptionId: `sub_${subId}`,
         merchant,
         newAmount: ethers.formatUnits(newAmount, 6) + " USDC",

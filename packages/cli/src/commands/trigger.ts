@@ -5,13 +5,21 @@ import path from "node:path";
 /* Events the local trigger can simulate — mirrors the production webhook catalog. */
 const KNOWN_EVENTS = [
     "payment.succeeded",
-    "subscription.created",
+    "checkout.created",
+    "subscription.activated",
     "subscription.renewed",
     "subscription.payment_failed",
+    "subscription.cancel_scheduled",
     "subscription.canceled",
 ] as const;
 
 type KnownEvent = (typeof KNOWN_EVENTS)[number];
+
+/* Older names still accepted on the command line. subscription.created is the legacy name of
+   subscription.activated; the sample is sent under the current name, as production does. */
+const EVENT_ALIASES: Record<string, KnownEvent> = {
+    "subscription.created": "subscription.activated",
+};
 
 /** Resolve the webhook signing secret from a flag, the environment, or .env.local. */
 function resolveSecret(explicit?: string): { secret: string; placeholder: boolean } {
@@ -69,10 +77,12 @@ function sampleData(event: KnownEvent): Record<string, unknown> {
     }
 
     const subId = "sub_" + crypto.randomBytes(8).toString("hex");
+    /* checkout.created is the unpaid offer: status incomplete, no transaction hash. Never grant
+       access on it. subscription.activated is the paid, on-chain authorization. */
     const status =
-        event === "subscription.renewed" ? "active" :
+        event === "checkout.created" ? "incomplete" :
         event === "subscription.payment_failed" ? "past_due" :
-        event === "subscription.canceled" ? "canceled" : "incomplete";
+        event === "subscription.canceled" ? "canceled" : "active";
     const data: Record<string, unknown> = {
         subscription_id: subId,
         subscriptionId: subId,
@@ -85,9 +95,23 @@ function sampleData(event: KnownEvent): Record<string, unknown> {
         merchant_address: "0x" + crypto.randomBytes(20).toString("hex"),
         merchantAddress: "0x" + crypto.randomBytes(20).toString("hex"),
     };
-    if (event === "subscription.renewed") Object.assign(data, reconciliation().fields);
+    if (event === "subscription.activated" || event === "subscription.renewed") Object.assign(data, reconciliation().fields);
     if (event === "subscription.payment_failed") data.reason = "Insufficient balance or allowance";
     if (event === "subscription.canceled") data.reason = "Canceled at period end";
+    if (event === "subscription.cancel_scheduled") {
+        data.cancel_at_period_end = true;
+        data.cancelAtPeriodEnd = true;
+    }
+    if (event === "checkout.created") {
+        const checkoutUrl = `https://www.subscriptonarc.com/subscribe/${subId.replace(/^sub_/, "")}`;
+        Object.assign(data, {
+            checkout_session_id: subId,
+            checkoutSessionId: subId,
+            checkout_url: checkoutUrl,
+            checkoutUrl,
+            mode: "subscription",
+        });
+    }
     return data;
 }
 
@@ -99,7 +123,7 @@ export interface TriggerOptions {
 
 /** Post a signed sample webhook to a local endpoint so you can test handlers without a real payment. */
 export async function runTrigger(options: TriggerOptions): Promise<void> {
-    const event = options.event;
+    const event = options.event ? (EVENT_ALIASES[options.event] ?? options.event) : undefined;
     if (!event || !KNOWN_EVENTS.includes(event as KnownEvent)) {
         console.error("Usage: npx @subscriptonarc/cli trigger <event> [--url <endpoint>] [--secret <whsec>]\n");
         console.error("Events:");

@@ -1,5 +1,56 @@
 import { NextResponse } from "next/server";
-import { PUBLIC_EVENT_TYPES } from "@/lib/events/types";
+import { PUBLIC_EVENT_TYPES, type PublicEventType } from "@/lib/events/types";
+
+/* One line per public event type, used to build the `webhooks` section below. Typed against the
+   catalog so a new public type fails the build until it is described here, and a reserved type
+   cannot be added. src/lib/ops/__tests__/event-catalog-producers.test.mjs checks the same. */
+const WEBHOOK_EVENT_SUMMARIES: Record<PublicEventType, string> = {
+    "payment.pending": "One-time payment intent created (awaiting payment)",
+    "payment.succeeded": "Payment succeeded",
+    "payment.failed": "One-time payment could not be verified on-chain",
+    "checkout.created": "Checkout session created (awaiting payment, do not grant access)",
+    "checkout.completed": "Checkout session completed (payment confirmed)",
+    "subscription.activated": "Subscription activated (on-chain confirmation received)",
+    "subscription.updated": "Subscription plan changed (upgrade, downgrade or contract migration)",
+    "subscription.renewed": "Subscription renewed (a billing cycle settled on-chain)",
+    "subscription.payment_failed": "Subscription renewal payment failed (dunning)",
+    "subscription.cancel_scheduled": "Subscription cancellation scheduled (will cancel at end of billing period)",
+    "subscription.canceled": "Subscription canceled",
+    "subscription.renewal_upcoming": "A renewal charge is coming up (advance notice)",
+    "subscription.allowance_low": "The subscriber's spending authorization covers only a few more cycles",
+    "subscription.trial_ending": "A trial ends soon; the first paid charge follows",
+    "subscription.reactivated": "A canceled subscription was resumed",
+    "vault.activated": "A usage vault commit was confirmed on-chain",
+    "vault.topped_up": "A usage vault was topped up automatically",
+    "vault.usage_recorded": "Usage was recorded against a usage vault",
+    "vault.threshold_reached": "Accrued usage crossed an alert band of the vault balance",
+    "vault.withdrawn": "The subscriber withdrew escrow from a usage vault",
+    "vault.pause_requested": "The account holder halted their account; draws continue until the authorized window closes",
+    "vault.paused": "Draws against the usage vault have stopped",
+    "vault.resumed": "A halt was lifted; draws may continue",
+    "vault.settled": "The end-of-cycle usage draw settled on-chain",
+    "vault.reclaimed": "The subscriber reclaimed escrow the keeper never settled within the grace period",
+    "vault.service_canceled": "The subscriber canceled the metered service; usage stops accruing",
+    "payroll.authorization_required": "A payroll run needs the employer's authorization",
+    "payroll.execution_succeeded": "A payroll run paid out",
+    "payroll.execution_failed": "A payroll run failed",
+};
+
+function webhookOperations() {
+    return Object.fromEntries(
+        PUBLIC_EVENT_TYPES.map((type) => [type, {
+            post: {
+                summary: WEBHOOK_EVENT_SUMMARIES[type],
+                requestBody: { content: { "application/json": { schema: {
+                    $ref: type === "payment.succeeded"
+                        ? "#/components/schemas/PaymentSucceededWebhook"
+                        : "#/components/schemas/SubscriptionWebhook",
+                } } } },
+                responses: { "200": { description: "Return 2xx to acknowledge." } },
+            },
+        }]),
+    );
+}
 
 /* Machine-readable contract for the public SubScript payments API. Served at /openapi.json
    (via a rewrite) and /api/openapi with permissive CORS so SDK generators, Postman, Swagger,
@@ -1191,78 +1242,7 @@ const spec = {
             },
         },
     },
-    webhooks: {
-        "payment.succeeded": {
-            post: {
-                summary: "Payment succeeded",
-                requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/PaymentSucceededWebhook" } } } },
-                responses: { "200": { description: "Return 2xx to acknowledge." } },
-            },
-        },
-        "checkout.created": {
-            post: {
-                summary: "Checkout session created (awaiting payment)",
-                requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/SubscriptionWebhook" } } } },
-                responses: { "200": { description: "Return 2xx to acknowledge." } },
-            },
-        },
-        "checkout.completed": {
-            post: {
-                summary: "Checkout session completed (payment confirmed)",
-                requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/SubscriptionWebhook" } } } },
-                responses: { "200": { description: "Return 2xx to acknowledge." } },
-            },
-        },
-        "subscription.activated": {
-            post: {
-                summary: "Subscription activated (on-chain confirmation received)",
-                requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/SubscriptionWebhook" } } } },
-                responses: { "200": { description: "Return 2xx to acknowledge." } },
-            },
-        },
-        "subscription.renewed": {
-            post: {
-                summary: "Subscription renewed (a billing cycle settled on-chain)",
-                requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/SubscriptionWebhook" } } } },
-                responses: { "200": { description: "Return 2xx to acknowledge." } },
-            },
-        },
-        "subscription.cancel_scheduled": {
-            post: {
-                summary: "Subscription cancellation scheduled (will cancel at end of billing period)",
-                requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/SubscriptionWebhook" } } } },
-                responses: { "200": { description: "Return 2xx to acknowledge." } },
-            },
-        },
-        "subscription.canceled": {
-            post: {
-                summary: "Subscription canceled",
-                requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/SubscriptionWebhook" } } } },
-                responses: { "200": { description: "Return 2xx to acknowledge." } },
-            },
-        },
-        "subscription.payment_failed": {
-            post: {
-                summary: "Subscription renewal payment failed (dunning)",
-                requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/SubscriptionWebhook" } } } },
-                responses: { "200": { description: "Return 2xx to acknowledge." } },
-            },
-        },
-        "subscription.recovered": {
-            post: {
-                summary: "Subscription recovered after failed payment",
-                requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/SubscriptionWebhook" } } } },
-                responses: { "200": { description: "Return 2xx to acknowledge." } },
-            },
-        },
-        "subscription.expired": {
-            post: {
-                summary: "Subscription expired (all retries exhausted)",
-                requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/SubscriptionWebhook" } } } },
-                responses: { "200": { description: "Return 2xx to acknowledge." } },
-            },
-        },
-    },
+    webhooks: webhookOperations(),
 } as const;
 
 const CORS = {
