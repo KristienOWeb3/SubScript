@@ -270,6 +270,106 @@ Entitlement fan-out is off-chain anyway.
 ### 3.10 · Installments
 A PSA subscription with four cycles. Only missing piece is a cycle cap in the keeper.
 
+### 3.11 · One-time payment checkout with a deposit address, and an account prompt after payment
+
+*Added 2026-12-15 at Kristien's request. Sketch only; nothing here is built.*
+
+**What it is.** A one-time checkout where SubScript generates a fresh deposit address for each
+payment. The payer sends USDC to that address from any wallet or exchange: no wallet connection,
+no signature, no SubScript account. Once the payment lands, the checkout pushes the payer to
+create a SubScript account, with copy along the lines of *"Manage subscriptions using SubScript."*
+
+Why it's worth doing: hosted checkout today needs the payer to connect a wallet or sign up first.
+"Send exactly 25 USDC to this address" works for people paying from an exchange balance, and the
+post-payment prompt turns one-time payers into SubScript users.
+
+#### How the deposit address could work on Arc
+
+- **One Circle dev-controlled wallet per checkout.** Created through the existing custody seam
+  (`src/lib/custody/provision.ts`, `src/lib/circle/devWallets.ts`), ideally in a separate
+  "deposit" wallet set so it never mixes with user wallets. Circle dedupes on an idempotency key,
+  so key it on the checkout attempt id, the same way signup provisioning does. Keys stay in
+  Circle; nothing goes in our database.
+- **Expiry.** The address carries an expected amount and a quote window (say 30 minutes). After
+  that the checkout shows expired, but the address is still watched for a grace period (days, not
+  minutes) so a late payment is credited or refunded, never lost.
+- **Detecting payment, two paths.** Primary: Circle's inbound transaction notifications. The
+  signed handler at `src/app/api/webhooks/route.ts` already verifies them and queues
+  `CIRCLE_TRANSACTION_NOTIFICATION` for recovery; it needs a branch that matches the destination
+  against open deposit addresses. Backup: a chain-side scan of USDC `Transfer` logs to open
+  addresses, built like `orphanedCheckoutSweeper.ts` (persisted cursor, 9k-block chunks,
+  idempotent on tx hash). The address is unique to one payment, so no memo is needed to match.
+- **Sweeping into the Router.** On detection, the deposit wallet approves USDC and calls
+  `depositForMerchant(merchant, amount, receiptId)` with the attempt's receipt id as the memo.
+  That emits the same `DepositWithMemo` event hosted checkout already emits, so the existing
+  verification worker, the 1% fee, the merchant's pull-payment ledger, receipts and webhooks all
+  apply. One change: the worker checks the payer against the attempt snapshot, and here the payer
+  on-chain is the deposit wallet, so the snapshot records that address. This is the main reuse:
+  the deposit address is a new front door to the existing settlement path, not a second ledger.
+- **Gas.** Arc pays gas in USDC, so a sweep can pay its own fee out of the deposit, or go through
+  the sponsor (`src/lib/sponsor`, later Circle Paymaster, M8). Merchant checkouts are sponsored
+  today; keep that so the merchant gets the full amount less the protocol fee.
+- **Wrong amounts.** Exact: settle. Overpaid: settle the invoice amount, hold the rest for refund.
+  Underpaid: hold, show the shortfall, let the payer top up before expiry, else refund.
+
+**Alternative if wallet count gets expensive.** Circle pricing changes above 1,000 wallets, and
+one wallet per checkout gets there fast. A CREATE2 deposit-forwarder contract gives a
+counterfactual address per payment and deploys plus sweeps in one transaction, with no Circle
+wallet per payment. Cheaper at scale, but it's a new contract that needs an audit. Start with
+Circle wallets and switch if volume justifies it.
+
+#### What already exists to reuse
+
+| Piece | Where | Use |
+|---|---|---|
+| Payment links and attempts | `PaymentLink`, `PaymentLinkPayment`, `/api/payment-links/[id]/attempt` | The deposit address hangs off a checkout attempt; the link keeps title, amount, max uses, expiry |
+| Router memo deposits and verification | `src/lib/arc/memo.ts`, `paymentLinkVerificationWorker.ts` | Sweep settles through the same `DepositWithMemo` check |
+| Orphaned payment sweeper | `src/lib/payments/orphanedCheckoutSweeper.ts` | Pattern for the backup chain scan |
+| Circle webhooks | `src/app/api/webhooks/route.ts` | Primary payment detection |
+| Webhook events | `checkout.created` (#247), `checkout.completed`, `payment.succeeded`, aligned in #248 | `checkout.created` when the address is issued, `checkout.completed` and `payment.succeeded` when it settles |
+| Receipt sign-up prompt | `src/app/receipt/[receiptId]/ReceiptClient.tsx` | Already shows "Set up a SubScript account…" and links to `/signup?...&claimReceipt=` |
+
+Two things found while looking:
+- **`claimReceipt` is read nowhere.** The receipt page's sign-up link passes it, but signup
+  ignores it, so the receipt doesn't attach to the new account. The post-payment prompt depends
+  on fixing this.
+- **`payment_links.receiver_private_key` exists** (migration `20260619000000`). No code writes
+  it and API responses strip it. Don't use it for deposit addresses; drop it once confirmed unused.
+
+#### The post-payment account prompt
+
+- Show it on the checkout success panel (`src/app/pay/[id]/PublicPayClient.tsx`) and the receipt
+  page, only when there's no session.
+- Lead with "Manage subscriptions using SubScript," then one line on what they get: this receipt
+  saved, future payments and subscriptions in one place, limits they set.
+- Prefill the email if the checkout collected one. On signup, attach the receipt by receipt token
+  plus email verification (the `claimReceipt` fix above).
+- Once signed up, offer a SubScript wallet as the refund address for this payment.
+
+#### Data model sketch
+
+New table `checkout_deposit_addresses`: `checkout_attempt_id`, `payment_link_id`, `address`,
+`circle_wallet_id`, `expected_amount_usdc`, `expires_at`, `watch_until`, `status`
+(`AWAITING`, `DETECTED`, `SWEEPING`, `SETTLED`, `UNDERPAID`, `OVERPAID`, `EXPIRED`, `REFUNDED`),
+`detected_tx_hash`, `sweep_tx_hash`. Unique on `address`; one open address per attempt.
+
+#### Open questions
+
+1. **Holding funds.** Between deposit and sweep, the platform controls the payer's money. That's
+   brief custody of third-party funds. Check against `docs/compliance-and-legal-framework.md`
+   before building.
+2. **Refunds.** The sender address may be an exchange hot wallet, so refunding to it can lose
+   money. Ask for a refund email or address up front?
+3. **New webhook events.** Do merchants need `checkout.expired` and an underpaid event? Any new
+   event has to be added across catalog, docs, OpenAPI, CLI and dashboard, as in #248.
+4. **Address reuse.** Never reuse across merchants. Recycle within a merchant after a quarantine,
+   or never recycle?
+5. **Other chains.** Hosted links are Arc-only until CCTP can bind receipt tokens. A deposit
+   address only takes Arc USDC; say so plainly on the page.
+6. **Screening.** Screen inbound deposits with Circle Compliance Engine (M11) before settling?
+7. **Relation to 3.8.** Auth-and-capture for one-time uses `SubScriptVault`. This item is plain
+   capture. Keep them separate unless pre-orders need a deposit address too.
+
 ---
 
 ## Phase 4 — Deferred, deliberately
