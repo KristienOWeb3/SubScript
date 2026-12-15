@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
+import CircleAllianceBadge from "@/components/CircleAllianceBadge";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
     Activity,
@@ -930,6 +931,7 @@ export default function Home() {
                                     >
                                         <XIcon className="h-4 w-4" />
                                     </a>
+                                    <CircleAllianceBadge className="mt-4" />
                                 </div>
                                 {[
                                     {
