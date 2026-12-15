@@ -921,15 +921,28 @@ export default function Home() {
                                     <p className="mt-4 max-w-xs text-xs leading-relaxed text-[#475569]">
                                         Stablecoin payment infrastructure on Arc. Hosted USDC checkout, recurring billing, usage-based charging, and verifiable receipts.
                                     </p>
-                                    <a
-                                        href="https://x.com/SubScript_onarc"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        aria-label="Follow SubScript on X (formerly Twitter)"
-                                        className="mt-5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#0b1220]/10 bg-white text-[#334155] transition-colors hover:border-[#2775CA]/40 hover:text-[#2775CA]"
-                                    >
-                                        <XIcon className="h-4 w-4" />
-                                    </a>
+                                    <div className="mt-5 flex flex-wrap items-center gap-3">
+                                        <a
+                                            href="https://x.com/SubScript_onarc"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label="Follow SubScript on X (formerly Twitter)"
+                                            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#0b1220]/10 bg-white text-[#334155] transition-colors hover:border-[#2775CA]/40 hover:text-[#2775CA]"
+                                        >
+                                            <XIcon className="h-4 w-4" />
+                                        </a>
+                                        {/* Public listing in Circle's partner directory, linked as third-party proof. */}
+                                        <a
+                                            href="https://partners.circle.com/partner/subscript"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label="View SubScript's partner profile in the Circle Alliance Directory (opens in a new tab)"
+                                            className="group inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#0b1220]/10 bg-white px-4 text-xs font-semibold text-[#334155] transition-colors hover:border-[#2775CA]/40 hover:text-[#2775CA]"
+                                        >
+                                            Our Circle partner profile
+                                            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                                        </a>
+                                    </div>
                                 </div>
                                 {[
                                     {
