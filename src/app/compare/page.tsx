@@ -41,6 +41,47 @@ const comparisons = [
     answer:
       "Local naira and dollar cards are often declined on cross-border charges and can hit bank-imposed per-transaction or daily limits that block a payment outright. SubScript settles in USDC on Arc, so payments aren't gated by card networks or those bank-set card limits, and they can be funded straight from a local bank transfer at a transparent flat 1% merchant fee.",
   },
+  {
+    name: "SubScript vs card-based subscription billing",
+    answer:
+      "Card subscriptions fail for reasons the customer never chose: a decline, an expired card, or a bank limit on foreign spending. Merchants then pay for retry and recovery tools, and card networks charge fees when retries go past their limits. SubScript has no card on file to decline or retry. The customer approves each payment, or a capped approval they can revoke, and USDC moves from their wallet. A renewal can still miss if the wallet is short, so SubScript reminds the customer three days before each renewal.",
+  },
+];
+
+const cardFailureFacts = [
+  {
+    figure: "$129B",
+    label: "what failed payments could cost subscription companies in 2025",
+    source: "Recurly, 2024",
+    href: "https://www.recurly.com/press/failed-payments-could-cost-subscription-companies-more-than-129-billion-in-2025-us",
+  },
+  {
+    figure: "4 in 5",
+    label: "failed subscription payments that are not the customer's fault",
+    source: "PYMNTS and Flex Pay survey, May 2023",
+    href: "https://www.pymnts.com/subscription-commerce/2023/80percent-of-failed-subscription-payments-not-the-customers-fault/",
+  },
+  {
+    figure: "$1,000",
+    label: "per quarter: GTBank's cap on international spending with a standard naira card",
+    source: "Nairametrics, July 2025",
+    href: "https://nairametrics.com/2025/07/04/gtb-uba-resume-international-transactions-on-naira-cards-with-varying-spending-limits",
+  },
+];
+
+const cardFailurePoints = [
+  {
+    title: "Declines and bank limits",
+    body: "In 2022 Nigerian banks cut naira cards' foreign spending to as little as $20 to $50, and dollar subscription renewals were declined. Limits still apply today. A USDC payment from a wallet is not subject to those card limits.",
+  },
+  {
+    title: "Retry fees",
+    body: "Visa charges $0.10 per domestic and $0.25 per cross-border retry past its limit, and Mastercard charges $0.50 per extra retry in the US. With no card to retry, SubScript adds none of these.",
+  },
+  {
+    title: "Recovery tooling",
+    body: "Winning back failed card payments is a paid product. Stripe Billing, for example, charges 0.7% of billing volume on its pay-as-you-go plan. SubScript removes the card failures those tools exist to recover.",
+  },
 ];
 
 const structuredData = {
@@ -52,7 +93,7 @@ const structuredData = {
       url: `${appUrl}/compare`,
       name: "SubScript Protocol Comparisons",
       description:
-        "Compare SubScript Protocol with Stripe, Coinbase Commerce, manual USDC invoices, and custom smart contract billing.",
+        "Compare SubScript Protocol with Stripe, Coinbase Commerce, manual USDC invoices, custom smart contract billing, local bank cards, and card-based subscription billing.",
     },
     {
       "@type": "ItemList",
@@ -140,6 +181,72 @@ export default function ComparePage() {
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section
+        id="failed-card-payments"
+        className="border-t border-black/10 px-6 py-14 sm:px-10 lg:px-16"
+      >
+        <div className="mx-auto max-w-5xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#2775CA]">
+            Failed card payments
+          </p>
+          <h2 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">
+            Card subscriptions fail for reasons your customer never chose
+          </h2>
+          <p className="mt-5 max-w-3xl text-lg leading-8 text-black/70">
+            A card renewal can be declined, blocked by a bank limit on foreign
+            spending, or lost to an expired card. Most of those failures are
+            not the customer deciding to leave. SubScript has no card on file,
+            so none of them apply.
+          </p>
+
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {cardFailureFacts.map((fact) => (
+              <article
+                key={fact.figure}
+                className="rounded-lg border border-black/10 bg-white/60 p-6 shadow-sm"
+              >
+                <p className="text-3xl font-semibold text-[#2775CA]">{fact.figure}</p>
+                <p className="mt-2 leading-7 text-black/70">{fact.label}</p>
+                <a
+                  href={fact.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-block text-xs text-black/50 underline underline-offset-2 hover:text-[#2775CA]"
+                >
+                  {fact.source}
+                </a>
+              </article>
+            ))}
+          </div>
+
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
+            {cardFailurePoints.map((point) => (
+              <article
+                key={point.title}
+                className="rounded-lg border border-black/10 bg-white/60 p-6 shadow-sm"
+              >
+                <h3 className="text-lg font-semibold">{point.title}</h3>
+                <p className="mt-3 leading-7 text-black/70">{point.body}</p>
+              </article>
+            ))}
+          </div>
+
+          <article className="mt-4 rounded-lg border border-black/10 bg-white/60 p-6 shadow-sm">
+            <h3 className="text-lg font-semibold">What SubScript does not remove</h3>
+            <p className="mt-3 leading-7 text-black/70">
+              The customer still approves each payment, or a capped approval
+              for a plan that they can revoke at any time, and their wallet
+              needs enough USDC when a renewal comes due. If it is short, the
+              renewal does not go through. That is why SubScript sends the
+              customer a reminder three days before each renewal. SubScript
+              does not promise zero missed payments. It removes the failures
+              that come from the card system and leaves the choice to pay with
+              the customer.
+            </p>
+          </article>
         </div>
       </section>
 
