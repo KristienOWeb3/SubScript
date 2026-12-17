@@ -1,65 +1,40 @@
 import Image from "next/image";
 
 /*
- * "Circle Alliance Member" badge for the marketing site.
+ * Official "Circle Alliance Program" member badge, shown in the landing page footer.
  *
- * Circle's Alliance Program terms (Section A(2), circle.com/cap-terms-and-conditions) allow members to
- * show the badge on their website only:
- *   - in the exact form Circle provides (no recolouring, cropping, redrawing or added text),
- *   - following any usage guidelines Circle provides,
- *   - to identify participation in the program, never to suggest Circle endorses or sponsors SubScript,
- *   - and it must come down promptly if Circle asks or membership ends.
- * Section A(1) also says not to name Circle or the program publicly without Circle's written approval,
- * other than through the badge, so this component shows nothing in production until the official file
- * is in place.
- *
- * To go live: download the official badge from the Circle Alliance Hub (members-only), save it under
- * /public/badges/, and fill in OFFICIAL_BADGE below with its path and real pixel size. Do not edit
- * the file itself.
+ * The SVG in /public/badges/ is Circle's own file, copied byte for byte. Circle's rules for it
+ * (Alliance Program terms, Section A(2), and the asset notes Circle sent with the files):
+ *   - badges are for web pages and decks; the member banner is for social posts only,
+ *   - use the file exactly as provided: no recolouring, cropping, redrawing, re-optimising or added text,
+ *   - don't combine it with SubScript's logo or other branding,
+ *   - it shows participation in the program only, never that Circle endorses or sponsors SubScript,
+ *   - take it down promptly if Circle asks or membership ends.
+ * Circle supplies a white and a dark version; the dark one is used because the footer is cream (#FFFFF0)
+ * and the white pill would barely show against it.
  */
-const OFFICIAL_BADGE: { src: string; width: number; height: number } | null = null;
+const BADGE = { src: "/badges/circle-alliance-member-dark.svg", width: 400, height: 101 };
 
-/* Public listing in the Circle Alliance Directory. */
+/* SubScript's public listing in the Circle Alliance Directory. */
 export const CIRCLE_ALLIANCE_PROFILE_URL = "https://partners.circle.com/partner/subscript";
 
-/* Preview deployments and local dev only, so the placeholder can never reach production. */
-const showPlaceholder =
-    process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
-
 export default function CircleAllianceBadge({ className = "" }: { className?: string }) {
-    if (OFFICIAL_BADGE) {
-        return (
-            <a
-                href={CIRCLE_ALLIANCE_PROFILE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="SubScript in the Circle Alliance Directory (opens in a new tab)"
-                className={`flex w-fit items-center transition-opacity hover:opacity-80 ${className}`}
-            >
-                <Image
-                    src={OFFICIAL_BADGE.src}
-                    alt="Circle Alliance Member"
-                    width={OFFICIAL_BADGE.width}
-                    height={OFFICIAL_BADGE.height}
-                    className="h-10 w-auto"
-                />
-            </a>
-        );
-    }
-
-    if (!showPlaceholder) return null;
-
     return (
         <a
             href={CIRCLE_ALLIANCE_PROFILE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            title="Placeholder: replace with the official Circle Alliance Member badge from the Alliance Hub"
-            className={`flex h-10 w-fit items-center gap-2 rounded-lg border border-dashed border-[#2775CA]/60 bg-[#2775CA]/[0.04] px-3 text-[11px] font-bold text-[#2775CA] ${className}`}
+            aria-label="SubScript in the Circle Alliance Directory (opens in a new tab)"
+            className={`flex w-fit items-center transition-opacity hover:opacity-80 ${className}`}
         >
-            <span aria-hidden="true">◎</span>
-            <span>Circle Alliance Member badge</span>
-            <span className="rounded bg-[#2775CA]/10 px-1.5 py-0.5 text-[9px] uppercase tracking-wider">Placeholder</span>
+            <Image
+                src={BADGE.src}
+                alt="Circle Alliance Program member"
+                width={BADGE.width}
+                height={BADGE.height}
+                unoptimized
+                className="h-10 w-auto"
+            />
         </a>
     );
 }
