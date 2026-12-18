@@ -29,7 +29,14 @@
     "uuid": "^11.1.1",
     "cross-spawn": "^7.1.2",
     "websocket-driver": "0.8.3",
-    "@grpc/grpc-js": "1.14.7"
+    "@grpc/grpc-js": "1.14.7",
+    "@walletconnect/ethereum-provider": "2.26.2",
+    "@walletconnect/universal-provider": "2.26.2",
+    "@walletconnect/utils": "2.26.2",
+    "@walletconnect/sign-client": "2.26.2",
+    "@walletconnect/core": "2.26.2",
+    "@walletconnect/types": "2.26.2",
+    "zod": "4.6.7"
   },
   "scripts": {
     "dev": "next dev",
@@ -60,7 +67,7 @@
   },
   "dependencies": {
     "@circle-fin/developer-controlled-wallets": "^10.8.0",
-    "@circle-fin/onramp-kit": "^1.0.3",
+    "@circle-fin/onramp-kit": "^1.1.1",
     "@circle-fin/w3s-pw-web-sdk": "^1.1.11",
     "@openzeppelin/contracts-upgradeable": "^5.6.1",
     "@phosphor-icons/react": "^2.1.10",
