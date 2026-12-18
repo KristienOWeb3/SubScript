@@ -187,7 +187,10 @@ jobs:
           BASE: ${{ secrets.KEEPER_BASE_URL }}
           SECRET: ${{ secrets.KEEPER_SECRET }}
         run: |
-          curl -fsS --retry 3 --retry-delay 5 --max-time 300 -X GET \
+          # --retry-all-errors: plain --retry skips TLS/connection errors, so one dropped handshake
+          # (curl exit 35 on Dec 17) failed the only reminders run of the day. Safe to repeat:
+          # every reminder carries a per-cycle dedupe key, so a retried pass sends nothing twice.
+          curl -fsS --retry 3 --retry-all-errors --retry-delay 5 --max-time 300 --http1.1 -X GET \
             "${BASE:-https://www.subscriptonarc.com}/api/cron/payment-reminders" \
             -H "Authorization: Bearer ${SECRET}"
 
